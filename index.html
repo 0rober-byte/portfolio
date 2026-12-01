@@ -2609,8 +2609,10 @@ html[data-theme="dark"] #services .service:hover .service-icon,html[data-theme="
 html[data-theme="dark"] .career-item .career-detail,html[data-theme="dark"] .career-date{color:#bfc3c5}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="/assets/css/motion.css?v=20261201">
+<script defer src="/assets/js/motion.js?v=20261201"></script>
 </head>
-<body>
+<body id="robgd">
 <a class="skip-link" href="#work">Skip to featured projects</a>
 <header class="wrap topbar">
   <a class="brand" href="#home" aria-label="RobGD, home"><img src="assets/logos/Rob_negro.svg" alt="RobGD"></a>
@@ -2739,11 +2741,9 @@ window.addEventListener('resize',()=>{
 
 // Staggered reveal on scroll: restrained, editorial motion with reduced-motion support.
 const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const revealTargets=document.querySelectorAll('.section-head,.project,.services,.about-photo,.about-copy,.facts,.clients>.eyebrow,.client-row,.cta-inner,.footer-top,.footer-bottom');
-revealTargets.forEach((el,i)=>{if(!el.classList.contains('reveal'))el.classList.add('reveal');if(el.classList.contains('project'))el.style.transitionDelay=`${(i%4)*75}ms`;});
-if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12,rootMargin:'0px 0px -35px 0px'});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));}else{document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));}
+// Scroll entrances are managed by the shared motion module.
 // Subtle pointer parallax for the colour field and a restrained image tilt on desktop only.
-if(motionOK&&matchMedia('(hover:hover) and (pointer:fine)').matches){document.querySelectorAll('.project').forEach(card=>{card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.querySelector('.project-image').style.transform=`perspective(900px) rotateX(${-y*2.2}deg) rotateY(${x*2.2}deg)`});card.addEventListener('pointerleave',()=>card.querySelector('.project-image').style.transform='')});}
+if(motionOK&&matchMedia('(hover:hover) and (pointer:fine)').matches){document.querySelectorAll('.project').forEach(card=>{card.addEventListener('pointermove',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||e.pointerType==='touch')return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.querySelector('.project-image').style.transform=`perspective(900px) rotateX(${-y*2.2}deg) rotateY(${x*2.2}deg)`});card.addEventListener('pointerleave',()=>card.querySelector('.project-image').style.transform='')});}
 
 // Brand logos are presented as a static, accessible grid.
 // Accessible project case studies, navigable in both directions like the supplied reference.
@@ -2768,7 +2768,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(syncProjectViewport).ob
 window.addEventListener('resize',syncProjectViewport,{passive:true});let activeProject=0;let previousFocus=null;
 const caseEls={counter:document.querySelector('#case-counter'),category:document.querySelector('#case-category'),title:document.querySelector('#case-title'),description:document.querySelector('#case-description'),hero:document.querySelector('#case-hero-image'),gallery:document.querySelector('#case-gallery'),live:null};
 function coverMarkup(project){return `<div class="project-image typographic-cover ${project.cover}"><span class="cover-index">${project.coverIndex}</span><strong>${project.coverTitle}</strong><small>${project.coverFoot}</small></div>`}
-function renderCase(index,textOnly=false){activeProject=(index+projectData.length)%projectData.length;const d=projectData[activeProject];const ct=caseI18n[currentLanguage]?.[activeProject];const isVideoSrc=src=>/\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(src||'');const heroSrc=d.video||d.image||'';const heroIsVideo=isVideoSrc(heroSrc);caseEls.counter.textContent=`${String(activeProject+1).padStart(2,'0')} / ${String(projectData.length).padStart(2,'0')}`;caseEls.category.textContent=ct?.[0]||d.category;caseEls.title.textContent=d.title;caseEls.description.textContent=ct?.[2]||d.description;renderProcess(projectSlugs[activeProject],currentLanguage);document.getElementById('case-role-label').textContent=currentLanguage==='es'?'Mi aporte':currentLanguage==='it'?'Il mio contributo':'My contribution';document.getElementById('case-role-copy').textContent=projectRoles[projectSlugs[activeProject]][currentLanguage]||projectRoles[projectSlugs[activeProject]].en;if(textOnly)return;caseEls.hero.innerHTML=heroIsVideo?`<video class="case-hero-media" src="${heroSrc}" controls playsinline preload="metadata" aria-label="${d.title} project video"></video>`:heroSrc?`<img class="case-hero-media" src="${heroSrc}" alt="${d.title} project overview" loading="eager" decoding="async">`:coverMarkup(d);const previews=(d.gallery||[]).filter(Boolean);caseEls.gallery.innerHTML=previews.map((src,i)=>{const isVideo=isVideoSrc(src);return `<div class="case-gallery-cell"><div class="case-gallery-item">${isVideo?`<video src="${src}" controls playsinline preload="metadata" aria-label="${d.title} — video ${i+1}"></video>`:`<img src="${src}" alt="${d.title} — visual application ${i+1}" loading="lazy" decoding="async">`}</div></div>`}).join('');caseEls.gallery.hidden=previews.length===0;caseModal.scrollTop=0;}
+function renderCase(index,textOnly=false){activeProject=(index+projectData.length)%projectData.length;const d=projectData[activeProject];const ct=caseI18n[currentLanguage]?.[activeProject];const isVideoSrc=src=>/\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(src||'');const heroSrc=d.video||d.image||'';const heroIsVideo=isVideoSrc(heroSrc);caseEls.counter.textContent=`${String(activeProject+1).padStart(2,'0')} / ${String(projectData.length).padStart(2,'0')}`;caseEls.category.textContent=ct?.[0]||d.category;caseEls.title.textContent=d.title;caseEls.description.textContent=ct?.[2]||d.description;renderProcess(projectSlugs[activeProject],currentLanguage);document.getElementById('case-role-label').textContent=currentLanguage==='es'?'Mi aporte':currentLanguage==='it'?'Il mio contributo':'My contribution';document.getElementById('case-role-copy').textContent=projectRoles[projectSlugs[activeProject]][currentLanguage]||projectRoles[projectSlugs[activeProject]].en;if(textOnly)return;caseEls.hero.innerHTML=heroIsVideo?`<video class="case-hero-media" src="${heroSrc}" controls playsinline preload="metadata" aria-label="${d.title} project video"></video>`:heroSrc?`<img class="case-hero-media" src="${heroSrc}" alt="${d.title} project overview" loading="eager" decoding="async">`:coverMarkup(d);const previews=(d.gallery||[]).filter(Boolean);caseEls.gallery.innerHTML=previews.map((src,i)=>{const isVideo=isVideoSrc(src);return `<div class="case-gallery-cell"><div class="case-gallery-item">${isVideo?`<video src="${src}" controls playsinline preload="metadata" aria-label="${d.title} — video ${i+1}"></video>`:`<img src="${src}" alt="${d.title} — visual application ${i+1}" loading="lazy" decoding="async">`}</div></div>`}).join('');caseEls.gallery.hidden=previews.length===0;caseModal.scrollTop=0;window.RobGDMotion?.refreshCase();}
 function openCase(index,updateHistory=true){if(!caseModal.classList.contains('is-open'))previousFocus=document.activeElement;renderCase(index);if(updateHistory)history.pushState(null,'','#project-'+projectSlugs[activeProject]);if(typeof window.va==='function'){window.va('event',{name:'Project Opened',data:{project:projectSlugs[activeProject]}});}const caseBottom=caseModal.querySelector('.case-bottom-fixed');caseBottom?.classList.remove('is-visible');caseModal.classList.add('is-open');caseModal.setAttribute('aria-hidden','false');document.documentElement.classList.add('modal-open');document.body.classList.add('modal-open');document.querySelectorAll('body>header,main#home,body>footer').forEach(el=>el.inert=true);syncProjectViewport();caseModal.scrollTop=0;caseModal.focus({preventScroll:true});}
 document.querySelectorAll('.case-modal .case-nav-links a[href^="#"]').forEach(link=>{link.addEventListener('click',event=>{event.preventDefault();const target=document.querySelector(link.getAttribute('href'));closeCase();if(target)window.setTimeout(()=>target.scrollIntoView({behavior:motionOK?'smooth':'auto',block:'start'}),80);});});
 caseModal.addEventListener('scroll',()=>{const bar=caseModal.querySelector('.case-bottom-fixed');if(!bar)return;bar.classList.toggle('is-visible',caseModal.scrollTop>100);},{passive:true});
@@ -2818,20 +2818,8 @@ window.addEventListener('error', function(event){
 }, true);
 
 
-// Cursor-reactive ambient gradients: subtle movement follows the pointer across the full page.
-if(motionOK&&matchMedia('(hover:hover) and (pointer:fine)').matches){
-  let ambientFrame=0;
-  document.addEventListener('pointermove',event=>{
-    if(ambientFrame)return;
-    ambientFrame=requestAnimationFrame(()=>{
-      const x=Math.max(0,Math.min(100,event.clientX/window.innerWidth*100));
-      const y=Math.max(0,Math.min(100,event.clientY/window.innerHeight*100));
-      document.body.style.setProperty('--ambient-x',x+'%');
-      document.body.style.setProperty('--ambient-y',y+'%');
-      ambientFrame=0;
-    });
-  },{passive:true});
-}
+// Contact pointer lighting is shared by Home and every project page.
+
 // Cursor-reactive ambient gradients in the hero and contact section; restrained on purpose.
 if(motionOK&&matchMedia('(hover:hover) and (pointer:fine)').matches){
   document.querySelectorAll('.cta,.case-contact').forEach(section=>{
@@ -3008,10 +2996,6 @@ window.addEventListener('popstate',syncProjectHash);syncProjectHash();
 document.getElementById('cv-download')?.addEventListener('click',()=>{if(typeof window.va==='function')window.va('event',{name:'CV Download',data:{language:currentLanguage}})});
 
 /* Duplicate legacy portrait/carousel loops removed; see the single motion implementation below. */
-/* 3) Rotate the service glyph on hover and click/tap; keep the white tile stationary. */
-(()=>{document.querySelectorAll('.service-icon').forEach(icon=>{const glyph=icon.querySelector('svg');if(!glyph)return;icon.setAttribute('tabindex','0');icon.setAttribute('role','button');icon.setAttribute('aria-label','Animate service icon');const spin=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;glyph.animate([{transform:'rotate(0deg) scale(1)'},{transform:'rotate(180deg) scale(1.08)'},{transform:'rotate(360deg) scale(1)'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});};icon.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')glyph.animate([{transform:'rotate(0deg)'},{transform:'rotate(14deg) scale(1.05)'}],{duration:280,fill:'forwards',easing:'ease-out'});});icon.addEventListener('pointerleave',()=>{glyph.getAnimations().forEach(a=>a.cancel());glyph.style.transform='';});icon.addEventListener('click',spin);icon.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spin()}})});})(); 
- /* 4) Move one CTA word at a time, every two seconds */
-
 /* Motion interactions — one implementation per component. */
 const motionReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -3057,24 +3041,7 @@ const motionReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
 })();
 
-/* 3. Hover = restrained glyph-only rotation. Click/tap = one full turn of the glyph.
-      The white icon tile itself never transforms. */
-(()=> {
- document.querySelectorAll('.service-icon').forEach(icon=>{
-  const glyph=icon.querySelector('svg');if(!glyph)return;
-  icon.setAttribute('tabindex','0');icon.setAttribute('role','button');
-  const heading=icon.parentElement?.querySelector('h3')?.textContent?.trim();
-  icon.setAttribute('aria-label','Animate '+(heading||'service')+' icon');
-  const spin=()=>{
-   if(motionReduced.matches)return;
-   glyph.getAnimations().forEach(a=>a.cancel());
-   glyph.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:650,easing:'cubic-bezier(.2,.75,.25,1)'});
-  };
-  icon.addEventListener('click',spin);
-  icon.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spin()}});
- });
-})();
-
+/* Service glyph interactions are managed by the shared motion module. */
 /* 4. Reorder one adjacent pair every two seconds. FLIP animates only the words that
       exchange positions, not the whole list. */
 (()=> {
