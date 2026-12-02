@@ -112,3 +112,111 @@
     });
   });
 })();
+
+/* Digital brand applications — original WebP artwork, shared by modal and direct cases. */
+(() => {
+  'use strict';
+  const cases = {
+  "chana-resto": [
+    "Chaná Restó",
+    "Olive tones, warm accents and food photography connect the restaurant’s atmosphere with menu promotions across Instagram feed, Stories and a web banner. The mockup demonstrates how a consistent visual language adapts to different formats.",
+    "Los tonos oliva, los acentos cálidos y la fotografía gastronómica conectan la atmósfera del restaurante con la promoción de sus propuestas en el feed, las historias y un banner web. El mockup muestra cómo un lenguaje visual coherente se adapta a distintos formatos.",
+    "Tonalità oliva, accenti caldi e fotografia gastronomica collegano l’atmosfera del ristorante alla promozione delle sue proposte nel feed Instagram, nelle storie e in un banner web. Il mockup mostra la flessibilità di un linguaggio visivo coerente."
+  ],
+  "control-vehicular": [
+    "Control Vehicular",
+    "Clear typographic hierarchy, red graphic accents and road-safety photography unify service information and preventive messages across social and web formats. The mockup illustrates a recognizable, accessible communication system.",
+    "La jerarquía tipográfica clara, los acentos gráficos rojos y las imágenes de seguridad vial unifican la información de servicios y los mensajes preventivos en redes y web. El mockup ejemplifica un sistema de comunicación reconocible y accesible.",
+    "Una gerarchia tipografica chiara, accenti grafici rossi e immagini legate alla sicurezza stradale unificano le informazioni sui servizi e i messaggi di prevenzione sui social e sul web. Il mockup illustra un sistema comunicativo riconoscibile e accessibile."
+  ],
+  "gloow": [
+    "GLOOW Agency",
+    "Magenta and cyan gradients, bold typography and digital imagery create a distinctive language for agency services. Across the feed, Stories and web banner, the mockup shows a flexible system that balances expressive visuals with clear messaging.",
+    "Los degradados magenta y cian, la tipografía contundente y las imágenes digitales crean un lenguaje distintivo para los servicios de la agencia. El mockup muestra un sistema flexible que equilibra expresividad visual y claridad en el feed, las historias y el banner web.",
+    "Sfumature magenta e ciano, tipografia incisiva e immagini digitali creano un linguaggio distintivo per i servizi dell’agenzia. Il mockup mostra un sistema flessibile che bilancia espressività e chiarezza tra feed, storie e banner web."
+  ],
+  "buenos-aires-vending": [
+    "Buenos Aires Vending",
+    "Product-led photography, strong red accents and direct messaging connect the vending offer across Instagram feed, Stories and a web banner. The mockup shows how a recognizable commercial identity can support both product promotion and service communication.",
+    "La fotografía de producto, los acentos rojos y los mensajes directos conectan la oferta de vending en el feed de Instagram, las historias y un banner web. El mockup muestra cómo una identidad comercial reconocible acompaña tanto la promoción de productos como la comunicación de servicios.",
+    "La fotografia di prodotto, gli accenti rossi e i messaggi diretti collegano l’offerta vending nel feed Instagram, nelle storie e in un banner web. Il mockup mostra come un’identità commerciale riconoscibile possa valorizzare prodotti e servizi."
+  ],
+  "red-mutual": [
+    "Red Mutual",
+    "Institutional blues, red accents, approachable photography and simple iconography bring a consistent hierarchy to financial-service communication. The mockup connects social and web formats while keeping the message clear and recognizable.",
+    "Los azules institucionales, los acentos rojos, la fotografía cercana y la iconografía simple aportan una jerarquía coherente a la comunicación de servicios financieros. El mockup vincula los formatos sociales y web manteniendo mensajes claros y reconocibles.",
+    "I blu istituzionali, gli accenti rossi, la fotografia dal tono umano e l’iconografia semplice creano una gerarchia coerente per la comunicazione dei servizi finanziari. Il mockup collega i formati social e web mantenendo messaggi chiari e riconoscibili."
+  ],
+  "nicanor": [
+    "Nicanor",
+    "Warm neutral tones, restrained typography and appetizing photography establish a welcoming identity across restaurant promotions, menus and events. The mockup shows how the same editorial approach translates from the Instagram feed to Stories and a web banner.",
+    "Los tonos neutros cálidos, la tipografía sobria y la fotografía gastronómica construyen una identidad cercana para las promociones, los menús y los eventos del restaurante. El mockup muestra cómo el mismo criterio editorial se traslada del feed a las historias y al banner web.",
+    "Tonalità neutre e calde, tipografia essenziale e fotografia gastronomica costruiscono un’identità accogliente per promozioni, menu ed eventi. Il mockup mostra come lo stesso approccio editoriale si adatti al feed Instagram, alle storie e al banner web."
+  ],
+  "ipi-institute": [
+    "IPI Institute",
+    "Deep blue, cyan highlights, training imagery and clear calls to action create an approachable educational language. The mockup demonstrates how course information and professional-development messages maintain visual continuity across social and web formats.",
+    "El azul profundo, los acentos cian, las imágenes de formación y los llamados a la acción claros crean un lenguaje educativo accesible. El mockup muestra cómo la información de cursos y los mensajes de desarrollo profesional mantienen continuidad visual en redes y web.",
+    "Il blu intenso, gli accenti ciano, le immagini della formazione e gli inviti all’azione chiari creano un linguaggio educativo accessibile. Il mockup mostra come le informazioni sui corsi e i messaggi di crescita professionale mantengano continuità visiva tra social e web."
+  ],
+  "eurorepar": [
+    "Eurorepar",
+    "Orange, black and white, bold headlines and automotive product imagery form a consistent visual language for spare parts and maintenance content. The mockup illustrates its adaptability across informational posts, promotional Stories and a web banner.",
+    "El naranja, el negro y el blanco, los titulares contundentes y las imágenes de productos automotores conforman un lenguaje visual coherente para repuestos y mantenimiento. El mockup ilustra su adaptación a publicaciones informativas, historias promocionales y un banner web.",
+    "Arancione, nero e bianco, titoli incisivi e immagini di prodotti automotive definiscono un linguaggio visivo coerente per ricambi e manutenzione. Il mockup illustra la sua adattabilità a post informativi, storie promozionali e un banner web."
+  ]
+};
+  const labels = {
+    en: ['Digital Brand Applications','Instagram feed · Stories · Web banner — mockup'],
+    es: ['Aplicaciones digitales de marca','Feed de Instagram · Historias · Banner web — mockup'],
+    it: ['Applicazioni digitali del brand','Feed Instagram · Storie · Banner web — mockup']
+  };
+  const style = document.createElement('style');
+  style.textContent = `
+    .digital-brand-applications{width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:clamp(32px,5vw,68px) 0;color:inherit}
+    .digital-brand-applications h2{font-size:clamp(26px,3.8vw,48px);line-height:1.12;letter-spacing:-.05em;margin:0 0 12px;font-weight:800}
+    .digital-brand-applications .digital-app-label{font:400 11px/1.5 'DM Mono',monospace;letter-spacing:.04em;text-transform:uppercase;margin:0 0 20px;color:var(--muted,#707070)}
+    .digital-brand-applications figure{display:block;width:100%;margin:0;min-width:0}
+    .digital-brand-applications img{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:auto;object-fit:contain;border-radius:8px}
+    .digital-brand-applications figcaption{font-size:clamp(14px,1.3vw,17px);line-height:1.65;color:var(--muted,#707070);max-width:850px;margin:16px 0 0;text-align:left;text-transform:none;font-family:inherit;letter-spacing:normal}
+    html[data-theme="dark"] .digital-brand-applications .digital-app-label,html[data-theme="dark"] .digital-brand-applications figcaption{color:#aeb4b5}
+    @media(max-width:600px){.digital-brand-applications{margin:32px 0}.digital-brand-applications img{border-radius:5px}}
+  `;
+  document.head.append(style);
+  const title = document.getElementById('case-title');
+  const modalGallery = document.getElementById('case-gallery');
+  const directGallery = document.querySelector('#case-content .gallery');
+  const titleToSlug = Object.fromEntries(Object.entries(cases).map(([slug,entry])=>[entry[0],slug]));
+  function render(gallery,slug){
+    if(!gallery)return;
+    let section=gallery.nextElementSibling;
+    if(!section?.classList.contains('digital-brand-applications'))section=null;
+    const entry=cases[slug];
+    if(!entry){section?.remove();return;}
+    const lang=labels[document.documentElement.lang]?document.documentElement.lang:'en';
+    const label=labels[lang], caption=entry[{en:1,es:2,it:3}[lang]];
+    if(!section){
+      section=document.createElement('section');
+      section.className='digital-brand-applications';
+      section.innerHTML='<h2></h2><p class="digital-app-label"></p><figure><img loading="lazy" decoding="async" width="1672" height="941"><figcaption></figcaption></figure>';
+      const id=gallery===modalGallery?'case-digital-app-title':'page-digital-app-title';
+      section.querySelector('h2').id=id;
+      section.setAttribute('aria-labelledby',id);
+      gallery.after(section);
+    }
+    const img=section.querySelector('img');
+    if(section.dataset.slug!==slug){img.src='/assets/images/digital-applications/'+slug+'.webp';section.dataset.slug=slug;}
+    img.alt=entry[0]+' — '+label[1];
+    section.querySelector('h2').textContent=label[0];
+    section.querySelector('.digital-app-label').textContent=label[1];
+    section.querySelector('figcaption').textContent=caption;
+  }
+  function update(){
+    if(modalGallery&&title)render(modalGallery,titleToSlug[title.textContent.trim()]);
+    if(directGallery){const slug=location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1];render(directGallery,slug);}
+  }
+  update();
+  const observer=new MutationObserver(update);
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  if(title)observer.observe(title,{childList:true,characterData:true,subtree:true});
+})();
