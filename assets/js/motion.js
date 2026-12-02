@@ -231,3 +231,185 @@
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   if(title)observer.observe(title,{childList:true,characterData:true,subtree:true});
 })();
+
+/* Brand kit: original two-page visual guidelines, shared by modal and standalone cases. */
+(() => {
+ 'use strict';
+ const kits={
+  "gloow": [
+    "GLOOW Agency",
+    [
+      "The logo, symbol, magenta and teal palette and luminous gradients define a contemporary agency identity.",
+      "The modular grid, typographic hierarchy, iconography and photographic direction extend the identity into expressive digital campaigns."
+    ],
+    [
+      "El logotipo, el isotipo, la paleta magenta y verde azulado y los degradados luminosos definen una identidad de agencia contemporánea.",
+      "La retícula modular, la jerarquía tipográfica, la iconografía y la dirección fotográfica extienden la identidad a campañas digitales expresivas."
+    ],
+    [
+      "Il logo, il simbolo, la palette magenta e verde petrolio e le sfumature luminose definiscono un’identità contemporanea.",
+      "La griglia modulare, la gerarchia tipografica, le icone e la direzione fotografica estendono l’identità a campagne digitali espressive."
+    ]
+  ],
+  "chana-resto": [
+    "Chaná Restó",
+    [
+      "Logo variations, natural colour tones and culinary iconography express the restaurant’s regional character and welcoming atmosphere.",
+      "Organic shapes, sans-serif typography and food-focused photography create a cohesive framework for menus and everyday communication."
+    ],
+    [
+      "Las variantes del logo, los tonos naturales y la iconografía gastronómica expresan el carácter regional y acogedor del restaurante.",
+      "Las formas orgánicas, la tipografía sans serif y la fotografía gastronómica articulan un sistema coherente para menús y comunicación cotidiana."
+    ],
+    [
+      "Le varianti del logo, i toni naturali e le icone gastronomiche esprimono il carattere regionale e accogliente del ristorante.",
+      "Forme organiche, tipografia sans serif e fotografia gastronomica creano un sistema coerente per menu e comunicazione quotidiana."
+    ]
+  ],
+  "nicanor": [
+    "Nicanor",
+    [
+      "The wordmark, warm beige and earth tones reflect the restaurant’s traditional, approachable personality.",
+      "A restrained typographic system, culinary icons, organic shapes and appetizing photography connect menus, promotions and seasonal messages."
+    ],
+    [
+      "El logotipo y los tonos beige y tierra reflejan la personalidad tradicional y cercana del restaurante.",
+      "Un sistema tipográfico sobrio, iconos gastronómicos, formas orgánicas y fotografía apetecible conectan menús, promociones y mensajes estacionales."
+    ],
+    [
+      "Il logotipo e i toni beige e della terra riflettono la personalità tradizionale e accogliente del ristorante.",
+      "Una tipografia essenziale, icone gastronomiche, forme organiche e fotografie invitanti collegano menu, promozioni e messaggi stagionali."
+    ]
+  ],
+  "buenos-aires-vending": [
+    "Buenos Aires Vending",
+    [
+      "Logo variations, red and deep blue, Poppins typography and diagonal graphic elements establish the brand’s commercial visual language.",
+      "Modular composition, product photography and functional iconography translate the identity into consistent vending and service communications."
+    ],
+    [
+      "Las variantes del logo, el rojo y azul profundo, la tipografía Poppins y los recursos diagonales establecen el lenguaje visual comercial de la marca.",
+      "La composición modular, la fotografía de producto y la iconografía funcional trasladan la identidad a comunicaciones coherentes de vending y servicios."
+    ],
+    [
+      "Le varianti del logo, il rosso e il blu profondo, il carattere Poppins e gli elementi diagonali definiscono il linguaggio visivo commerciale del brand.",
+      "Composizione modulare, fotografia di prodotto e icone funzionali traducono l’identità in una comunicazione coerente di vending e servizi."
+    ]
+  ],
+  "ipi-institute": [
+    "IPI Institute",
+    [
+      "The logo system, blue-led palette and General Sans typography support a modern, accessible educational identity.",
+      "Modular layouts, rounded diagonal shapes, iconography and training-focused imagery organize course announcements and professional-development content."
+    ],
+    [
+      "El sistema de logotipos, la paleta centrada en el azul y General Sans construyen una identidad educativa moderna y accesible.",
+      "Las retículas modulares, las formas diagonales redondeadas, la iconografía y las imágenes de formación organizan los anuncios de cursos y contenidos de desarrollo profesional."
+    ],
+    [
+      "Il sistema di loghi, la palette incentrata sul blu e General Sans sostengono un’identità educativa moderna e accessibile.",
+      "Griglie modulari, forme diagonali arrotondate, icone e immagini della formazione organizzano gli annunci dei corsi e i contenuti di crescita professionale."
+    ]
+  ],
+  "control-vehicular": [
+    "Control Vehicular",
+    [
+      "The logo and reduced symbol, institutional red, neutral colours and legible typography reinforce clarity and trust in technical inspection communications.",
+      "A modular layout, red graphic accents and road-safety photography unify preventive messages and service information."
+    ],
+    [
+      "El logo y su versión reducida, el rojo institucional, los neutros y la tipografía legible refuerzan la claridad y la confianza en la comunicación de la revisión técnica.",
+      "La retícula modular, los acentos rojos y la fotografía vinculada a la seguridad vial unifican los mensajes preventivos y la información de servicios."
+    ],
+    [
+      "Il logo e il simbolo ridotto, il rosso istituzionale, i neutri e la tipografia leggibile rafforzano chiarezza e fiducia nella comunicazione della revisione tecnica.",
+      "La griglia modulare, gli accenti rossi e le immagini della sicurezza stradale unificano messaggi di prevenzione e informazioni sui servizi."
+    ]
+  ],
+  "eurorepar": [
+    "Eurorepar",
+    [
+      "The existing logo, orange accents and neutral palette establish a recognizable visual framework for automotive communications.",
+      "Structured layouts, prominent headlines, curved graphic elements and product-led photography connect maintenance advice with commercial applications."
+    ],
+    [
+      "El logotipo existente, los acentos naranjas y la paleta neutra establecen un marco visual reconocible para la comunicación automotriz.",
+      "Las composiciones estructuradas, los titulares protagonistas, las curvas gráficas y la fotografía de producto conectan consejos de mantenimiento con aplicaciones comerciales."
+    ],
+    [
+      "Il logo esistente, gli accenti arancioni e la palette neutra definiscono un linguaggio riconoscibile per la comunicazione automotive.",
+      "Layout strutturati, titoli in evidenza, elementi curvi e fotografia di prodotto collegano consigli di manutenzione e applicazioni commerciali."
+    ]
+  ],
+  "red-mutual": [
+    "Red Mutual",
+    [
+      "The logo, institutional blue, red and cyan, General Sans and rounded graphic elements support a clear, approachable identity.",
+      "Modular grids, typographic hierarchies, line icons and people-centred imagery connect financial-service and institutional campaigns."
+    ],
+    [
+      "El logo, los azules institucionales, el rojo y cian, General Sans y los recursos redondeados sostienen una identidad clara y cercana.",
+      "Las retículas modulares, las jerarquías tipográficas, los iconos lineales y las imágenes centradas en las personas conectan las campañas financieras e institucionales."
+    ],
+    [
+      "Il logo, il blu istituzionale, il rosso e il ciano, General Sans e le forme arrotondate sostengono un’identità chiara e vicina alle persone.",
+      "Griglie modulari, gerarchie tipografiche, icone lineari e immagini incentrate sulle persone collegano campagne finanziarie e istituzionali."
+    ]
+  ]
+};
+ const labels={en:['Brand Kit','Brand Identity','Visual System','View full size'],es:['Identidad y sistema visual','Identidad de marca','Sistema visual','Ver a tamaño completo'],it:['Identità e sistema visivo','Identità di marca','Sistema visivo','Visualizza a dimensione intera']};
+ const css=document.createElement('style');
+ css.textContent=`
+ .brand-kit{width:100%;min-width:0;box-sizing:border-box;margin:clamp(36px,5vw,68px) 0;color:inherit}
+ .brand-kit h2{font-size:clamp(26px,3.8vw,48px);line-height:1.12;letter-spacing:-.05em;margin:0 0 24px;font-weight:800}
+ .brand-kit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px);align-items:start}
+ .brand-kit figure{margin:0;min-width:0}
+ .brand-kit figure a{display:block;width:100%;text-decoration:none}
+ .brand-kit img{display:block;width:100%;max-width:100%;height:auto;object-fit:contain;aspect-ratio:auto;border-radius:8px}
+ .brand-kit h3{font-size:clamp(19px,2vw,26px);font-weight:750;line-height:1.25;letter-spacing:-.03em;margin:18px 0 8px}
+ .brand-kit figcaption p{font-size:clamp(14px,1.3vw,17px);line-height:1.65;color:var(--muted,#707070);margin:0;text-transform:none;font-family:inherit;letter-spacing:normal}
+ html[data-theme="dark"] .brand-kit figcaption p{color:#aeb4b5}
+ @media(max-width:600px){.brand-kit-grid{grid-template-columns:minmax(0,1fr);gap:30px}.brand-kit img{border-radius:5px}}
+ `;
+ document.head.append(css);
+ const modalGallery=document.getElementById('case-gallery');
+ const directGallery=document.querySelector('#case-content .gallery');
+ const title=document.getElementById('case-title');
+ const slugByTitle=Object.fromEntries(Object.entries(kits).map(([slug,entry])=>[entry[0],slug]));
+ function render(gallery,slug){
+   if(!gallery)return;
+   const anchor=gallery===modalGallery?gallery:gallery.closest('section');
+   if(!anchor)return;
+   let section=anchor.nextElementSibling;
+   if(!section?.classList.contains('brand-kit'))section=null;
+   const entry=kits[slug];
+   if(!entry){section?.remove();return;}
+   const lang=labels[document.documentElement.lang]?document.documentElement.lang:'en';
+   const label=labels[lang],copy=entry[{en:1,es:2,it:3}[lang]];
+   if(!section){
+     section=document.createElement('section');section.className='brand-kit';
+     const id=gallery===modalGallery?'case-brand-kit-title':'page-brand-kit-title';
+     section.setAttribute('aria-labelledby',id);
+     section.innerHTML='<h2 id="'+id+'"></h2><div class="brand-kit-grid">'+Array.from({length:2},()=>'<figure><a target="_blank" rel="noopener"><img loading="lazy" decoding="async"></a><figcaption><h3></h3><p></p></figcaption></figure>').join('')+'</div>';
+     anchor.after(section);
+   }
+   section.querySelector('h2').textContent=label[0];
+   section.querySelectorAll('figure').forEach((figure,i)=>{
+     const url='/assets/images/brand-kit/'+slug+'/0'+(i+1)+'.webp';
+     const img=figure.querySelector('img'),link=figure.querySelector('a');
+     if(img.getAttribute('src')!==url){img.src=url;link.href=url;}
+     img.alt=entry[0]+' — '+label[i+1];
+     link.setAttribute('aria-label',label[3]+': '+img.alt);
+     figure.querySelector('h3').textContent=label[i+1];
+     figure.querySelector('p').textContent=copy[i];
+   });
+ }
+ function update(){
+   if(title&&modalGallery)render(modalGallery,slugByTitle[title.textContent.trim()]);
+   if(directGallery)render(directGallery,location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1]);
+ }
+ update();
+ const observer=new MutationObserver(update);
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ if(title)observer.observe(title,{childList:true,subtree:true,characterData:true});
+})();
