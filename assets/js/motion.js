@@ -418,19 +418,26 @@
 (() => {
  'use strict';
  const descriptions={"en":[["Brand Identity","The original shield, kettlebell and green-and-white wordmark establish a distinctive identity rooted in strength and training."],["Visual System","The official logo and core palette are complemented by proposed editorial typography, a 12-column grid and annotation resources for the case study."],["Product Experience","The current login screen and proposed redesign illustrate the journey from home to class booking, Daily WOD and My Fit."],["Brand in Action","Concept applications extend the identity into session booking, workout communication and a sample training summary; figures are illustrative."]],"es":[["Identidad de marca","El escudo original, la pesa rusa y el logotipo verde y blanco construyen una identidad distintiva vinculada a la fuerza y el entrenamiento."],["Sistema visual","El logo y la paleta oficiales se complementan con una propuesta editorial de tipografía, retícula de 12 columnas y recursos de anotación para el caso de estudio."],["Experiencia de producto","La pantalla de acceso actual y las propuestas de rediseño ilustran el recorrido desde el inicio hasta la reserva de clases, Daily WOD y My Fit."],["Marca en acción","Las aplicaciones conceptuales trasladan la identidad a la reserva, la comunicación de entrenamientos y un resumen de actividad de ejemplo; los datos son ilustrativos."]],"it":[["Identità di marca","Lo scudo originale, il kettlebell e il logotipo verde e bianco definiscono un’identità distintiva legata alla forza e all’allenamento."],["Sistema visivo","Il logo e la palette ufficiali sono affiancati da una proposta editoriale di tipografia, griglia a 12 colonne e annotazioni per il case study."],["Esperienza di prodotto","La schermata di accesso attuale e le proposte di redesign illustrano il percorso dalla home alla prenotazione, al Daily WOD e a My Fit."],["Il brand in azione","Le applicazioni concettuali estendono l’identità alla prenotazione, alla comunicazione degli allenamenti e a un riepilogo di esempio; i dati sono illustrativi."]]};
- const labels={en:['Brand Kit','Interactive prototype','Redesign concept · Explore the app on the phone','Illustrative demo — no real bookings or accounts.'],es:['Identidad y sistema visual','Prototipo interactivo','Propuesta de rediseño · Explorá la app en el teléfono','Demo ilustrativa — sin reservas ni cuentas reales.'],it:['Identità e sistema visivo','Prototipo interattivo','Concept di redesign · Esplora l’app sul telefono','Demo illustrativa — senza prenotazioni o account reali.']};
+ const labels={en:['Brand Kit','App preview','Preview coming soon'],es:['Identidad y sistema visual','Vista previa de la app','Próximamente'],it:['Identità e sistema visivo','Anteprima dell’app','Prossimamente']};
+ const previewUrl='';
  const css=document.createElement('style');css.textContent=`
- .case-modal .case-main.push-app-hero{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;align-items:center!important;gap:clamp(24px,6vw,90px)!important;padding:clamp(20px,4vw,48px) 0}
- .case-modal .push-app-hero .case-copy{display:block!important;order:0!important;padding:0!important;grid-column:auto!important}
- .case-modal .push-app-hero .case-description{max-width:620px!important;margin:20px 0 0!important}
+ .case-modal .case-main.push-app-hero{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;grid-template-areas:'copy phone';align-items:start!important;gap:clamp(24px,6vw,90px)!important;padding:clamp(20px,4vw,48px) 0}
+ .case-modal .case-main.push-app-hero>.case-copy{display:block!important;order:0!important;padding:0!important;grid-area:copy!important;align-self:start!important;min-width:0!important;text-align:left!important}
+ .case-modal .push-app-hero .case-description{max-width:620px!important;margin:20px 0 0!important;display:block!important;text-align:left!important}
+ .case-modal .push-app-hero .case-copy h2{margin:18px 0!important}
  .case-modal .push-app-hero .case-hero-image{display:none!important}
- #case-content .intro-grid.push-app-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(24px,6vw,90px)}
+ #case-content .intro-grid.push-app-hero{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;grid-template-areas:'copy phone';align-items:start!important;gap:clamp(24px,6vw,90px)}
+ #case-content .intro-grid.push-app-hero>div:first-child{display:block!important;grid-area:copy!important;min-width:0;align-self:start;text-align:left}
+ #case-content .intro-grid.push-app-hero .lead{max-width:620px;margin:20px 0 0;text-align:left}
+ #case-content .intro-grid.push-app-hero h1{margin:18px 0}
  #case-content .cover-wrap.push-cover-hidden{display:none!important}
- .push-phone-wrap{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;padding:8px 0}
+ .push-app-hero>.push-phone-wrap{grid-area:phone!important;align-self:start!important;order:0!important;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;padding:0}
  .push-phone-wrap .push-demo-kicker{font:400 11px/1.5 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.04em;color:inherit}
  .push-phone-wrap .push-phone-frame{width:min(100%,324px);aspect-ratio:324/642;box-sizing:border-box;position:relative;background:#141414;border:8px solid #252525;border-radius:38px;box-shadow:0 12px 35px #0003;overflow:hidden;padding:0}
  .push-phone-frame:before{content:'';position:absolute;z-index:2;pointer-events:none;top:8px;left:50%;transform:translateX(-50%);width:74px;height:20px;border-radius:20px;background:#141414}
  .push-phone-frame iframe{border:0;width:100%;height:100%;display:block;background:white;border-radius:30px}
+ .push-phone-placeholder{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;background:#f4f4f4;color:#686868;border-radius:30px;font-size:12px;line-height:1.5}
+ .push-phone-placeholder svg{width:28px;height:28px;color:#919191;stroke-width:1.5}
  .push-phone-wrap .push-demo-note{max-width:380px;color:var(--muted,#707070);font-size:12px;line-height:1.55;margin:0}
  html[data-theme="dark"] .push-phone-wrap .push-demo-note{color:#aeb4b5}
  .push-brand-heading{font-size:clamp(26px,3.8vw,48px);font-weight:800;letter-spacing:-.05em;line-height:1.12;margin:0 0 24px}
@@ -439,7 +446,7 @@
  .push-brand-grid .push-brand-description{font-size:clamp(13px,1.2vw,16px)!important;line-height:1.6!important;color:var(--muted,#707070);margin:0;text-transform:none;letter-spacing:normal}
  html[data-theme="dark"] .push-brand-grid .push-brand-description{color:#aeb4b5}
  .push-brand-grid img{width:100%;height:auto;object-fit:contain;display:block}
- @media(max-width:900px){.case-modal .case-main.push-app-hero,#case-content .intro-grid.push-app-hero{grid-template-columns:minmax(0,1fr)!important;gap:24px!important}.case-modal .case-gallery.push-brand-grid,#case-content .gallery.push-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+ @media(max-width:900px){.case-modal .case-main.push-app-hero,#case-content .intro-grid.push-app-hero{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'copy' 'phone';gap:24px!important}.case-modal .case-gallery.push-brand-grid,#case-content .gallery.push-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
  @media(max-width:600px){.case-modal .case-gallery.push-brand-grid,#case-content .gallery.push-brand-grid{grid-template-columns:minmax(0,1fr)!important}.push-phone-wrap .push-phone-frame{width:min(100%,306px)}}
  `;
  document.head.append(css);
@@ -452,14 +459,12 @@
    if(!active){wrap?.remove();return;}
    if(!wrap){
      wrap=document.createElement('div');wrap.className='push-phone-wrap';
-     wrap.innerHTML='<div class="push-demo-kicker"></div><div class="push-phone-frame"><iframe loading="eager" title="Push App — interactive redesign concept" src="/projects/push-app/demo.html"></iframe></div><p class="push-demo-note"></p>';
+     wrap.innerHTML='<div class="push-phone-frame"></div>';
+     const screen=wrap.querySelector('.push-phone-frame');
+     if(previewUrl){const frame=document.createElement('iframe');frame.title='Push App — app preview';frame.src=previewUrl;frame.loading='eager';screen.append(frame);}else{screen.innerHTML='<div class="push-phone-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span></div>';}
      hero.append(wrap);
    }
-   wrap.querySelector('.push-demo-kicker').textContent=labels[lang][2];
-   wrap.querySelector('.push-demo-note').textContent=labels[lang][3];
-   const frame=wrap.querySelector('iframe');
-   const send=()=>frame.contentWindow?.postMessage({type:'push-demo-language',lang},location.origin);
-   frame.onload=send;send();
+   const placeholder=wrap.querySelector('.push-phone-placeholder span');if(placeholder)placeholder.textContent=labels[lang][2];
  }
  function gallery(g,active,lang,isModal){
    if(!g)return;
