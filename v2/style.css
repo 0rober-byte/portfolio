@@ -21,3 +21,37 @@ dialog{color:var(--ink);background:var(--paper);border:0;max-width:100%;max-heig
 
 /* Case-study narrative retained from the live portfolio. */
 .case-process{padding:64px 0 72px}.case-process-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}.case-process-grid article{border-top:1px solid var(--line);padding-top:18px}.case-process-grid h3{font-size:30px;line-height:1.05;margin:18px 0}.case-process-grid p{font-size:16px;line-height:1.6;color:var(--muted)}@media(max-width:760px){.case-process{padding:42px 0 48px}.case-process-grid{grid-template-columns:1fr;gap:30px}.case-process-grid h3{font-size:28px}}
+
+/* Shared rhythm across v2 home, archive, process and every translated case study. */
+:root{--motion-fast:220ms;--motion-panel:360ms;--motion-enter:700ms}
+.pill,.menu-button,.menu-close,.language a,.theme-picker button,.contact-links a,.previous-project{
+ transition:background-color var(--motion-fast) var(--ease),color var(--motion-fast) var(--ease),border-color var(--motion-fast) var(--ease),translate var(--motion-fast) var(--ease);
+}
+.motion-ready .reveal{transition:opacity var(--motion-enter) var(--ease),transform var(--motion-enter) var(--ease)}
+.motion-ready .reveal.pending{transform:translateY(22px)}
+.motion-ready .reveal:focus-within{opacity:1;transform:none}
+.pill.reveal{transition:opacity var(--motion-enter) var(--ease),transform var(--motion-enter) var(--ease),background-color var(--motion-fast) var(--ease),color var(--motion-fast) var(--ease),border-color var(--motion-fast) var(--ease),translate var(--motion-fast) var(--ease)}
+.thumb>img{transition:transform var(--motion-enter) var(--ease)}
+.open-project,.shot-counter{transition:opacity var(--motion-fast) var(--ease),transform var(--motion-fast) var(--ease)}
+.plus:before,.plus:after{transition:transform var(--motion-panel) var(--ease)}
+.accordion-body,.step-body{animation:accordion-in var(--motion-panel) var(--ease)}
+.menu-links a .arrow,.process-cta .arrow,.contact-links .arrow,.previous-project .arrow,.next-project .arrow{transition:translate var(--motion-fast) var(--ease),transform var(--motion-panel) var(--ease)}
+.project-card:focus-visible .thumb>img{transform:scale(1.025)}
+.project-card:focus-visible .shot-counter{opacity:1}
+.motion-paused .small-mark,.motion-paused .portrait-strip{animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){
+ body,body *{cursor:url('/v2/r-cursor.svg') 4 3,auto!important}
+ body :is(a,button,summary,select),body :is(a,button,summary,select) *{cursor:url('/v2/r-cursor-link.svg') 4 3,pointer!important}
+ body :is(input,textarea,[contenteditable=true]),body [contenteditable=true] *{cursor:text!important}
+ body :is(video,audio,iframe){cursor:auto!important}
+ body :disabled{cursor:not-allowed!important}
+ .pill:hover{translate:0 -2px}.pill:active{translate:0 0}
+ .contact-links a:hover .arrow,.next-project:hover .arrow{translate:4px 0}
+ .previous-project:hover .arrow{translate:-4px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ .pill:hover,.contact-links a:hover .arrow,.previous-project:hover .arrow,.next-project:hover .arrow{translate:none}
+ .project-card:hover .thumb>img,.project-card:focus-visible .thumb>img{transform:none}
+ ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}

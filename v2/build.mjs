@@ -137,7 +137,7 @@ function processPage(t) {
 function page(t,route,body,p=null,home=false) {
   const title=p?`${p.title} — RobGD`:route==='work/'?`${t.all} — RobGD`:route==='process/'?`${t.processCta} — RobGD`:t.title;
   const description=p?caseCopy(p,t.code)[2]:t.description;
-  return `<!doctype html><html lang="${t.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow"><meta name="description" content="${e(description)}"><title>${e(title)}</title><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:site_name" content="RobGD — Robertino Marrazzo"><meta property="og:image" content="${asset(p?p.cover:'assets/images/covers/gloow.webp')}"><link rel="icon" href="/assets/logos/Rob_negro.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/v2/style.css">${Object.values(locales).map(l=>`<link rel="alternate" hreflang="${l.code}" href="${href(l.code,route)}">`).join('')}<script>try{document.documentElement.dataset.theme=localStorage.getItem('robgd-v2-theme')||'light'}catch(e){}</script><script src="/v2/app.js" defer></script></head><body class="${home?'home-page':'inner-page'}" id="top">${header(t,route,home)}${body}${footer(t)}</body></html>`;
+  return `<!doctype html><html lang="${t.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow"><meta name="description" content="${e(description)}"><title>${e(title)}</title><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:site_name" content="RobGD — Robertino Marrazzo"><meta property="og:image" content="${asset(p?p.cover:'assets/images/covers/gloow.webp')}"><link rel="icon" href="/assets/logos/Rob_negro.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/v2/style.css?v=20261202">${Object.values(locales).map(l=>`<link rel="alternate" hreflang="${l.code}" href="${href(l.code,route)}">`).join('')}<script>try{document.documentElement.dataset.theme=localStorage.getItem('robgd-v2-theme')||'light'}catch(e){}</script><script src="/v2/app.js?v=20261202" defer></script></head><body class="${home?'home-page':'inner-page'}" id="top">${header(t,route,home)}${body}${footer(t)}</body></html>`;
 }
 
 export function build() {
@@ -145,6 +145,14 @@ export function build() {
   for (const dir of ['assets','img','videos']) if(fs.existsSync(path.join(root,dir))) fs.cpSync(path.join(root,dir),path.join(out,dir),{recursive:true});
   fs.mkdirSync(path.join(out,'v2'),{recursive:true});
   for (const name of ['style.css','app.js']) fs.copyFileSync(path.join(here,name),path.join(out,'v2',name));
+  // Extract the original R and its green shape without redrawing either path.
+  const logoSource=fs.readFileSync(path.join(root,'assets/logos/Rob_negro.svg'),'utf8');
+  const groups=[...logoSource.matchAll(/<g transform="matrix\([^>]+>\s*<path[^>]+\/>\s*<\/g>/g)];
+  if(groups.length!==6)throw new Error('Unexpected official logo geometry');
+  const mark=groups.slice(-2).map(match=>match[0]).join('\n');
+  for(const [name,bg] of [['r-cursor.svg','#ffffff'],['r-cursor-link.svg','#eee2ff']]){
+    fs.writeFileSync(path.join(out,'v2',name),`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${bg}" fill-opacity=".96"/><g transform="translate(4 3) scale(.18) translate(-210.925 -391.062713)">${mark}</g></svg>`);
+  }
   let pages=0;
   const write=(url,data)=>{const file=path.join(out,url,'index.html');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,data);pages++;};
   for(const t of Object.values(locales)) {
