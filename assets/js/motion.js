@@ -180,7 +180,16 @@
     .digital-brand-applications img{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:auto;object-fit:contain;border-radius:8px}
     .digital-brand-applications figcaption{font-size:clamp(14px,1.3vw,17px);line-height:1.65;color:var(--muted,#707070);max-width:850px;margin:16px 0 0;text-align:left;text-transform:none;font-family:inherit;letter-spacing:normal}
     html[data-theme="dark"] .digital-brand-applications .digital-app-label,html[data-theme="dark"] .digital-brand-applications figcaption{color:#aeb4b5}
-    @media(max-width:600px){.digital-brand-applications{margin:32px 0}.digital-brand-applications img{border-radius:5px}}
+    .digital-brand-applications{margin-bottom:0}
+    .case-modal .case-gallery.case-four-up,#case-content .gallery.case-four-up{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(10px,1.5vw,20px)!important;align-items:start}
+    .case-modal .case-gallery.case-four-up[hidden]{display:none!important}
+    .case-four-up > *{min-width:0}
+    .case-four-up img,.case-four-up video{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+    #case-content section:has(>.case-four-up)>.section-head{padding-top:0}
+    #case-content .gallery.case-four-up{padding-bottom:0}
+    #case-content .case-role.case-role-after-gallery,.case-modal .case-role.case-role-after-gallery{margin-top:clamp(30px,4vw,52px);margin-bottom:clamp(30px,4vw,52px)}
+    @media(max-width:900px){.case-modal .case-gallery.case-four-up,#case-content .gallery.case-four-up{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+    @media(max-width:600px){.digital-brand-applications{margin:32px 0 0}.digital-brand-applications img{border-radius:5px}.case-modal .case-gallery.case-four-up,#case-content .gallery.case-four-up{grid-template-columns:minmax(0,1fr)!important}}
   `;
   document.head.append(style);
   const title = document.getElementById('case-title');
@@ -189,7 +198,9 @@
   const titleToSlug = Object.fromEntries(Object.entries(cases).map(([slug,entry])=>[entry[0],slug]));
   function render(gallery,slug){
     if(!gallery)return;
-    let section=gallery.nextElementSibling;
+    const process = gallery===modalGallery ? document.getElementById('case-process') : document.querySelector('#case-content .project-process');
+    if(!process)return;
+    let section=process.previousElementSibling;
     if(!section?.classList.contains('digital-brand-applications'))section=null;
     const entry=cases[slug];
     if(!entry){section?.remove();return;}
@@ -202,7 +213,7 @@
       const id=gallery===modalGallery?'case-digital-app-title':'page-digital-app-title';
       section.querySelector('h2').id=id;
       section.setAttribute('aria-labelledby',id);
-      gallery.after(section);
+      process.before(section);
     }
     const img=section.querySelector('img');
     if(section.dataset.slug!==slug){img.src='/assets/images/digital-applications/'+slug+'.webp';section.dataset.slug=slug;}
