@@ -57,9 +57,9 @@
   // Reveals start only when the observer is available; no JS always shows all content.
   if(!reduce.matches && 'IntersectionObserver' in window){
     document.body.classList.add('motion-ready');
-    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('pending');observer.unobserve(entry.target);}}),{threshold:.06});
-    $('.page-head,.project-intro,.case-hero,.case-process .eyebrow,.case-process-grid article,.project-navigation,.contact-title,.contact-grid,.footer-nav,.brand-list,.accordion-item').forEach(el=>el.classList.add('reveal'));
-    $('.reveal').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight-30)el.classList.add('pending');observer.observe(el);});
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('pending');observer.unobserve(entry.target);}}),{threshold:0,rootMargin:'0px 0px -8% 0px'});
+    $$('.page-head,.project-intro,.case-hero,.case-process .eyebrow,.case-process-grid article,.project-navigation,.contact-title,.contact-grid,.footer-nav,.brand-list,.accordion-item').forEach(el=>el.classList.add('reveal'));
+    $$('.reveal').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight*.92)el.classList.add('pending');observer.observe(el);});
   }
 
   const motionButton=$('.motion-toggle');
@@ -68,7 +68,7 @@
   motionButton?.addEventListener('click',()=>setMotion(!motionPaused));
   reduce.addEventListener('change',()=>{
     setMotion(reduce.matches);
-    if(reduce.matches){$('.pending').forEach(el=>el.classList.remove('pending'));menuAnimation?.finish();}
+    if(reduce.matches){$$('.pending').forEach(el=>el.classList.remove('pending'));menuAnimation?.finish();}
   });
   if(hero&&'IntersectionObserver'in window)new IntersectionObserver(entries=>hero.classList.toggle('offscreen',!entries[0].isIntersecting)).observe(hero);
 
@@ -106,7 +106,7 @@
   const booth=$('.portrait-booth');
   function printPortrait(){if(reduce.matches||!booth)return;booth.classList.remove('printing');requestAnimationFrame(()=>requestAnimationFrame(()=>booth.classList.add('printing')));}
   booth?.addEventListener('click',printPortrait);
-  if(booth&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){printPortrait();observer.disconnect();}},{threshold:.35});observer.observe(booth);}
+  if(booth&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)printPortrait();else booth.classList.remove('printing');},{threshold:.18});observer.observe(booth);}
 
   // Animate height both ways while retaining native details/summary keyboard semantics.
   const detailAnimations=new Map();

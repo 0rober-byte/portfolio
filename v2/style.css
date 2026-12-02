@@ -55,3 +55,12 @@ dialog{color:var(--ink);background:var(--paper);border:0;max-width:100%;max-heig
  .project-card:hover .thumb>img,.project-card:focus-visible .thumb>img{transform:none}
  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
+
+.footer-logo{width:clamp(128px,16vw,224px);margin:clamp(40px,6vw,72px) auto 0}
+.footer-logo img{width:100%;height:auto}
+.services summary{position:relative}
+.service-example{position:absolute;right:9%;top:50%;width:clamp(76px,10vw,140px);height:clamp(48px,6.6vw,92px);object-fit:cover;border-radius:6px;opacity:0;translate:0 -40%;pointer-events:none;transition:opacity .22s var(--ease),translate .3s var(--ease)}
+@media(hover:hover) and (pointer:fine){.services summary:hover .service-example{opacity:1;translate:0 -50%}.services summary{padding-right:clamp(130px,21vw,290px)}.services summary .plus{position:absolute;right:0}}
+.services summary:focus-visible .service-example{opacity:1;translate:0 -50%}
+@media(hover:none),(pointer:coarse){.services .service-example{display:none}.services details[open] .service-example{display:block;position:static;width:60px;height:44px;opacity:1;translate:none}}
+@media(prefers-reduced-motion:no-preference){.motion-ready .portrait-booth:not(.printing) .portrait-strip{transform:translateY(-102%)}}
