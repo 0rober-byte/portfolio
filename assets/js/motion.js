@@ -423,12 +423,12 @@
  const fullPreviewUrl='https://www.figma.com/proto/lJbmzy4gKe8kOXwoyJqYvV/Push-App-3.0-QA?node-id=1672-8831&scaling=contain&hide-ui=1';
  const previewLabels={en:'Open prototype in Figma ↗',es:'Abrir prototipo en Figma ↗',it:'Apri prototipo in Figma ↗'};
  const css=document.createElement('style');css.textContent=`
- .case-modal .case-main.push-app-hero{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;grid-template-areas:'copy phone';align-items:start!important;gap:clamp(24px,6vw,90px)!important;padding:clamp(20px,4vw,48px) 0}
+ .case-modal .case-main.push-app-hero{display:grid!important;grid-template-columns:minmax(0,620px) minmax(0,324px)!important;grid-template-areas:'copy phone';justify-content:start!important;align-items:start!important;gap:clamp(24px,3vw,48px)!important;padding:clamp(20px,4vw,48px) 0}
  .case-modal .case-main.push-app-hero>.case-copy{display:block!important;order:0!important;padding:0!important;grid-area:copy!important;align-self:start!important;min-width:0!important;text-align:left!important}
  .case-modal .push-app-hero .case-description{max-width:620px!important;margin:20px 0 0!important;display:block!important;text-align:left!important}
  .case-modal .push-app-hero .case-copy h2{margin:18px 0!important}
  .case-modal .push-app-hero .case-hero-image{display:none!important}
- #case-content .intro-grid.push-app-hero{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;grid-template-areas:'copy phone';align-items:start!important;gap:clamp(24px,6vw,90px)}
+ #case-content .intro-grid.push-app-hero{display:grid!important;grid-template-columns:minmax(0,620px) minmax(0,324px)!important;grid-template-areas:'copy phone';justify-content:start!important;align-items:start!important;gap:clamp(24px,3vw,48px)}
  #case-content .intro-grid.push-app-hero>div:first-child{display:block!important;grid-area:copy!important;min-width:0;align-self:start;text-align:left}
  #case-content .intro-grid.push-app-hero .lead{max-width:620px;margin:20px 0 0;text-align:left}
  #case-content .intro-grid.push-app-hero h1{margin:18px 0}
@@ -438,7 +438,11 @@
  .push-phone-wrap .push-phone-frame{width:min(100%,324px);aspect-ratio:324/642;box-sizing:border-box;position:relative;background:#141414;border:8px solid #252525;border-radius:38px;box-shadow:0 12px 35px #0003;overflow:hidden;padding:0}
  .push-phone-frame:before{content:'';position:absolute;z-index:2;pointer-events:none;top:8px;left:50%;transform:translateX(-50%);width:74px;height:20px;border-radius:20px;background:#141414}
  .push-phone-frame iframe{border:0;width:100%;height:100%;display:block;background:white;border-radius:30px}
+ /* Preserve a fixed reference Figma viewport, then crop only its surrounding
+    viewer chrome using the scale measured from the supplied screenshot. */
+ .push-phone-wrap .push-phone-frame.has-prototype{aspect-ratio:324/682}
  .push-phone-frame.has-prototype:before{display:none}
+ .push-phone-frame.has-prototype iframe{position:absolute;top:50%;left:50%;width:308px!important;height:626px!important;max-width:none!important;max-height:none!important;border-radius:0;transform-origin:center;transform:translate(-50%,-50%) scale(var(--push-proto-zoom,1.64));}
  .push-phone-wrap .push-preview-link{font:inherit;font-size:12px;line-height:1.5;color:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.8}
  .push-phone-wrap .push-preview-link:hover{opacity:1}
  .push-phone-placeholder{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;background:#f4f4f4;color:#686868;border-radius:30px;font-size:12px;line-height:1.5}
@@ -463,12 +467,12 @@
    if(!hero)return;
    hero.classList.toggle('push-app-hero',active);
    let wrap=hero.querySelector('.push-phone-wrap');
-   if(!active){wrap?.remove();return;}
+   if(!active){wrap?.querySelector('.push-phone-frame')?._pushResizeObserver?.disconnect();wrap?.remove();return;}
    if(!wrap){
      wrap=document.createElement('div');wrap.className='push-phone-wrap';
      wrap.innerHTML='<div class="push-phone-frame"></div>';
      const screen=wrap.querySelector('.push-phone-frame');
-     if(previewUrl){const frame=document.createElement('iframe');frame.title='Push App — interactive Figma prototype';frame.src=previewUrl;frame.loading='lazy';frame.setAttribute('allowfullscreen','');frame.setAttribute('allow','fullscreen');screen.classList.add('has-prototype');screen.append(frame);const link=document.createElement('a');link.className='push-preview-link';link.href=fullPreviewUrl;link.target='_blank';link.rel='noopener noreferrer';wrap.append(link);}else{screen.innerHTML='<div class="push-phone-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span></div>';}
+     if(previewUrl){const frame=document.createElement('iframe');frame.title='Push App — interactive Figma prototype';frame.src=previewUrl;frame.loading='lazy';frame.setAttribute('allowfullscreen','');frame.setAttribute('allow','fullscreen');screen.classList.add('has-prototype');screen.append(frame);const fit=()=>{if(screen.clientWidth&&screen.clientHeight){const zoom=Math.max(screen.clientWidth/(308*212/346),screen.clientHeight/(626*459/705));screen.style.setProperty('--push-proto-zoom',String(zoom));}};if(typeof ResizeObserver!=='undefined'){screen._pushResizeObserver=new ResizeObserver(fit);screen._pushResizeObserver.observe(screen);}frame.addEventListener('load',fit);const link=document.createElement('a');link.className='push-preview-link';link.href=fullPreviewUrl;link.target='_blank';link.rel='noopener noreferrer';wrap.append(link);}else{screen.innerHTML='<div class="push-phone-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span></div>';}
      hero.append(wrap);
    }
    const placeholder=wrap.querySelector('.push-phone-placeholder span');if(placeholder)placeholder.textContent=labels[lang][2];
