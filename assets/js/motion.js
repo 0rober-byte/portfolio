@@ -419,7 +419,9 @@
  'use strict';
  const descriptions={"en":[["Brand Identity","The original shield, kettlebell and green-and-white wordmark establish a distinctive identity rooted in strength and training."],["Visual System","The official logo and core palette are complemented by proposed editorial typography, a 12-column grid and annotation resources for the case study."],["Product Experience","The current login screen and proposed redesign illustrate the journey from home to class booking, Daily WOD and My Fit."],["Brand in Action","Concept applications extend the identity into session booking, workout communication and a sample training summary; figures are illustrative."]],"es":[["Identidad de marca","El escudo original, la pesa rusa y el logotipo verde y blanco construyen una identidad distintiva vinculada a la fuerza y el entrenamiento."],["Sistema visual","El logo y la paleta oficiales se complementan con una propuesta editorial de tipografía, retícula de 12 columnas y recursos de anotación para el caso de estudio."],["Experiencia de producto","La pantalla de acceso actual y las propuestas de rediseño ilustran el recorrido desde el inicio hasta la reserva de clases, Daily WOD y My Fit."],["Marca en acción","Las aplicaciones conceptuales trasladan la identidad a la reserva, la comunicación de entrenamientos y un resumen de actividad de ejemplo; los datos son ilustrativos."]],"it":[["Identità di marca","Lo scudo originale, il kettlebell e il logotipo verde e bianco definiscono un’identità distintiva legata alla forza e all’allenamento."],["Sistema visivo","Il logo e la palette ufficiali sono affiancati da una proposta editoriale di tipografia, griglia a 12 colonne e annotazioni per il case study."],["Esperienza di prodotto","La schermata di accesso attuale e le proposte di redesign illustrano il percorso dalla home alla prenotazione, al Daily WOD e a My Fit."],["Il brand in azione","Le applicazioni concettuali estendono l’identità alla prenotazione, alla comunicazione degli allenamenti e a un riepilogo di esempio; i dati sono illustrativi."]]};
  const labels={en:['Brand Kit','App preview','Preview coming soon'],es:['Identidad y sistema visual','Vista previa de la app','Próximamente'],it:['Identità e sistema visivo','Anteprima dell’app','Prossimamente']};
- const previewUrl='';
+ const previewUrl='https://embed.figma.com/proto/lJbmzy4gKe8kOXwoyJqYvV/Push-App-3.0-QA?node-id=1672-8831&embed-host=robertinomarrazzo&scaling=contain&content-scaling=fixed&device-frame=false&footer=false&viewport-controls=false&show-proto-sidebar=false';
+ const fullPreviewUrl='https://www.figma.com/proto/lJbmzy4gKe8kOXwoyJqYvV/Push-App-3.0-QA?node-id=1672-8831&scaling=contain&hide-ui=1';
+ const previewLabels={en:'Open prototype in Figma ↗',es:'Abrir prototipo en Figma ↗',it:'Apri prototipo in Figma ↗'};
  const css=document.createElement('style');css.textContent=`
  .case-modal .case-main.push-app-hero{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;grid-template-areas:'copy phone';align-items:start!important;gap:clamp(24px,6vw,90px)!important;padding:clamp(20px,4vw,48px) 0}
  .case-modal .case-main.push-app-hero>.case-copy{display:block!important;order:0!important;padding:0!important;grid-area:copy!important;align-self:start!important;min-width:0!important;text-align:left!important}
@@ -436,6 +438,9 @@
  .push-phone-wrap .push-phone-frame{width:min(100%,324px);aspect-ratio:324/642;box-sizing:border-box;position:relative;background:#141414;border:8px solid #252525;border-radius:38px;box-shadow:0 12px 35px #0003;overflow:hidden;padding:0}
  .push-phone-frame:before{content:'';position:absolute;z-index:2;pointer-events:none;top:8px;left:50%;transform:translateX(-50%);width:74px;height:20px;border-radius:20px;background:#141414}
  .push-phone-frame iframe{border:0;width:100%;height:100%;display:block;background:white;border-radius:30px}
+ .push-phone-frame.has-prototype:before{display:none}
+ .push-phone-wrap .push-preview-link{font:inherit;font-size:12px;line-height:1.5;color:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.8}
+ .push-phone-wrap .push-preview-link:hover{opacity:1}
  .push-phone-placeholder{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;background:#f4f4f4;color:#686868;border-radius:30px;font-size:12px;line-height:1.5}
  .push-phone-placeholder svg{width:28px;height:28px;color:#919191;stroke-width:1.5}
  .push-phone-wrap .push-demo-note{max-width:380px;color:var(--muted,#707070);font-size:12px;line-height:1.55;margin:0}
@@ -463,10 +468,11 @@
      wrap=document.createElement('div');wrap.className='push-phone-wrap';
      wrap.innerHTML='<div class="push-phone-frame"></div>';
      const screen=wrap.querySelector('.push-phone-frame');
-     if(previewUrl){const frame=document.createElement('iframe');frame.title='Push App — app preview';frame.src=previewUrl;frame.loading='eager';screen.append(frame);}else{screen.innerHTML='<div class="push-phone-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span></div>';}
+     if(previewUrl){const frame=document.createElement('iframe');frame.title='Push App — interactive Figma prototype';frame.src=previewUrl;frame.loading='lazy';frame.setAttribute('allowfullscreen','');frame.setAttribute('allow','fullscreen');screen.classList.add('has-prototype');screen.append(frame);const link=document.createElement('a');link.className='push-preview-link';link.href=fullPreviewUrl;link.target='_blank';link.rel='noopener noreferrer';wrap.append(link);}else{screen.innerHTML='<div class="push-phone-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span></div>';}
      hero.append(wrap);
    }
    const placeholder=wrap.querySelector('.push-phone-placeholder span');if(placeholder)placeholder.textContent=labels[lang][2];
+   const link=wrap.querySelector('.push-preview-link');if(link)link.textContent=previewLabels[lang];
  }
  function gallery(g,active,lang,isModal){
    if(!g)return;
