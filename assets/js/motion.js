@@ -200,7 +200,8 @@
     if(!gallery)return;
     const process = gallery===modalGallery ? document.getElementById('case-process') : document.querySelector('#case-content .project-process');
     if(!process)return;
-    let section=process.previousElementSibling;
+    const insertionPoint=process._pushOriginalAnchor||process;
+    let section=insertionPoint.previousElementSibling;
     if(!section?.classList.contains('digital-brand-applications'))section=null;
     const entry=cases[slug];
     if(!entry){section?.remove();return;}
@@ -213,7 +214,7 @@
       const id=gallery===modalGallery?'case-digital-app-title':'page-digital-app-title';
       section.querySelector('h2').id=id;
       section.setAttribute('aria-labelledby',id);
-      process.before(section);
+      insertionPoint.before(section);
     }
     const img=section.querySelector('img');
     if(section.dataset.slug!==slug){img.src='/assets/images/digital-applications/'+slug+'.webp';section.dataset.slug=slug;}
@@ -423,15 +424,21 @@
  const fullPreviewUrl='https://www.figma.com/proto/lJbmzy4gKe8kOXwoyJqYvV/Push-App-3.0-QA?node-id=1672-8831&scaling=contain&hide-ui=1';
  const previewLabels={en:'Open prototype in Figma ↗',es:'Abrir prototipo en Figma ↗',it:'Apri prototipo in Figma ↗'};
  const css=document.createElement('style');css.textContent=`
- .case-modal .case-main.push-app-hero{display:grid!important;grid-template-columns:minmax(0,620px) minmax(0,324px)!important;grid-template-areas:'copy phone';justify-content:start!important;align-items:start!important;gap:clamp(24px,3vw,48px)!important;padding:clamp(20px,4vw,48px) 0}
+ .case-modal .case-main.push-app-hero{display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,324px) minmax(0,1.1fr)!important;grid-template-areas:'copy phone process';justify-content:start!important;align-items:start!important;gap:clamp(24px,2.6vw,42px)!important;padding:clamp(20px,4vw,48px) 0}
  .case-modal .case-main.push-app-hero>.case-copy{display:block!important;order:0!important;padding:0!important;grid-area:copy!important;align-self:start!important;min-width:0!important;text-align:left!important}
  .case-modal .push-app-hero .case-description{max-width:620px!important;margin:20px 0 0!important;display:block!important;text-align:left!important}
- .case-modal .push-app-hero .case-copy h2{margin:18px 0!important}
+ .case-modal .push-app-hero .case-copy h2{margin:18px 0!important;font-size:clamp(44px,5.1vw,86px)!important}
  .case-modal .push-app-hero .case-hero-image{display:none!important}
- #case-content .intro-grid.push-app-hero{display:grid!important;grid-template-columns:minmax(0,620px) minmax(0,324px)!important;grid-template-areas:'copy phone';justify-content:start!important;align-items:start!important;gap:clamp(24px,3vw,48px)}
+ #case-content .intro-grid.push-app-hero{display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,324px) minmax(0,1.1fr)!important;grid-template-areas:'copy phone process';justify-content:start!important;align-items:start!important;gap:clamp(24px,2.6vw,42px)}
  #case-content .intro-grid.push-app-hero>div:first-child{display:block!important;grid-area:copy!important;min-width:0;align-self:start;text-align:left}
  #case-content .intro-grid.push-app-hero .lead{max-width:620px;margin:20px 0 0;text-align:left}
- #case-content .intro-grid.push-app-hero h1{margin:18px 0}
+ #case-content .intro-grid.push-app-hero h1{margin:18px 0;font-size:clamp(44px,5.1vw,86px)}
+ .push-app-hero>.project-process.push-process-inline{grid-area:process!important;align-self:start;min-width:0;width:100%;margin:0!important;padding:0!important}
+ .push-process-inline .process-title{font-size:clamp(30px,3vw,44px);margin:0 0 22px}
+ .push-process-inline .process-grid{grid-template-columns:minmax(0,1fr);gap:22px}
+ .push-process-inline .process-step{padding-top:14px}
+ .push-process-inline .process-step h3{margin:10px 0 8px;font-size:clamp(19px,1.8vw,25px)}
+ @media(min-width:901px) and (max-width:1100px){.case-modal .case-main.push-app-hero,#case-content .intro-grid.push-app-hero{grid-template-columns:minmax(0,1fr) minmax(0,324px)!important;grid-template-areas:'copy phone' 'process process';gap:32px!important}.push-process-inline .process-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}}
  #case-content .cover-wrap.push-cover-hidden{display:none!important}
  .push-app-hero>.push-phone-wrap{grid-area:phone!important;align-self:start!important;order:0!important;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;padding:0}
  .push-phone-wrap .push-demo-kicker{font:400 11px/1.5 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.04em;color:inherit}
@@ -457,7 +464,7 @@
  .push-brand-grid .push-brand-caption p{font-size:clamp(14px,1.3vw,17px);line-height:1.65;color:var(--muted,#707070);margin:0;text-transform:none;font-family:inherit;letter-spacing:normal}
  html[data-theme="dark"] .push-brand-grid .push-brand-caption p{color:#aeb4b5}
  .push-brand-grid img{width:100%;height:auto;object-fit:contain;display:block}
- @media(max-width:900px){.case-modal .case-main.push-app-hero,#case-content .intro-grid.push-app-hero{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'copy' 'phone';gap:24px!important}.case-modal .case-gallery.push-brand-grid,#case-content .gallery.push-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+ @media(max-width:900px){.case-modal .case-main.push-app-hero,#case-content .intro-grid.push-app-hero{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'copy' 'phone' 'process';gap:28px!important}.case-modal .case-gallery.push-brand-grid,#case-content .gallery.push-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
  @media(max-width:600px){.case-modal .case-gallery.push-brand-grid,#case-content .gallery.push-brand-grid{grid-template-columns:minmax(0,1fr)!important}.push-phone-wrap .push-phone-frame{width:min(100%,306px)}}
  `;
  document.head.append(css);
@@ -465,6 +472,11 @@
  const direct=location.pathname.match(/^\/projects\/push-app\/?$/);
  function phone(hero,active,lang){
    if(!hero)return;
+   const process=modalTitle?document.getElementById('case-process'):document.querySelector('#case-content .project-process');
+   if(process){
+     if(active&&!process._pushOriginalAnchor){const anchor=document.createComment('Original case process position');process.before(anchor);process._pushOriginalAnchor=anchor;process.classList.add('push-process-inline');hero.append(process);}
+     else if(!active&&process._pushOriginalAnchor){const anchor=process._pushOriginalAnchor;anchor.replaceWith(process);delete process._pushOriginalAnchor;process.classList.remove('push-process-inline');}
+   }
    hero.classList.toggle('push-app-hero',active);
    let wrap=hero.querySelector('.push-phone-wrap');
    if(!active){wrap?.querySelector('.push-phone-frame')?._pushResizeObserver?.disconnect();wrap?.remove();return;}
