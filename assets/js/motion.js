@@ -450,6 +450,11 @@
  .push-phone-wrap .push-phone-frame.has-prototype{aspect-ratio:324/682}
  .push-phone-frame.has-prototype:before{display:none}
  .push-phone-frame.has-prototype iframe{position:absolute;top:50%;left:50%;width:308px!important;height:626px!important;max-width:none!important;max-height:none!important;border-radius:0;transform-origin:center;transform:translate(-50%,-50%) scale(var(--push-proto-zoom,1.64));}
+ /* Touch/narrow layouts use Figma's own contain sizing without the desktop crop.
+    Applying the desktop magnification to the mobile viewer clips its interface. */
+ @media (max-width:900px), (hover:none) and (pointer:coarse){
+   .push-phone-frame.has-prototype iframe{inset:0!important;width:100%!important;height:100%!important;transform:none!important;transform-origin:initial!important;}
+ }
  .push-phone-wrap .push-preview-link{font:inherit;font-size:12px;line-height:1.5;color:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.8}
  .push-phone-wrap .push-preview-link:hover{opacity:1}
  .push-phone-placeholder{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;background:#f4f4f4;color:#686868;border-radius:30px;font-size:12px;line-height:1.5}
