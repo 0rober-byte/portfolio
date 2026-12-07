@@ -1,6 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {projects, copy} = require('./content.json');
+if (process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'preview') {
+  throw new Error('Portfolio V3 builds on Vercel only in the Preview environment.');
+}
 const read = file => fs.readFileSync(file, 'utf8');
 const out = 'dist';
 const langs = ['en','es','it'];
