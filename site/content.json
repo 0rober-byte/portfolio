@@ -1,0 +1,531 @@
+{
+  "projects": [
+    {
+      "slug": "chana-resto",
+      "title": "Chaná Restó",
+      "cover": "/assets/images/covers/chana.webp",
+      "category": [
+        "BRANDING / SOCIAL MEDIA / DIGITAL MARKETING",
+        "BRANDING / REDES / MARKETING DIGITAL",
+        "BRANDING / SOCIAL MEDIA / MARKETING DIGITALE"
+      ],
+      "services": [
+        "Branding, Art Direction, Social Media, Content Creation, Copywriting, Digital Marketing",
+        "Branding, dirección de arte y comunicación digital",
+        "Branding, art direction e comunicazione digitale"
+      ],
+      "role": {
+        "en": "Art direction, food-led campaign layouts and social content, translating the restaurant experience into a consistent digital presence.",
+        "es": "Dirección de arte, composiciones gastronómicas para campañas y contenidos sociales que trasladan la experiencia del restaurante a una presencia digital coherente.",
+        "it": "Art direction, layout di campagne gastronomiche e contenuti social che traducono l’esperienza del ristorante in una presenza digitale coerente."
+      },
+      "live": "https://www.behance.net/robertinomarrazzo",
+      "year": "2026",
+      "client": "Chaná Restó"
+    },
+    {
+      "slug": "control-vehicular",
+      "title": "Control Vehicular",
+      "cover": "/assets/images/covers/control.webp",
+      "category": [
+        "SOCIAL MEDIA / ADVERTISING / CAMPAIGNS",
+        "REDES SOCIALES / PUBLICIDAD / CAMPAÑAS",
+        "SOCIAL MEDIA / PUBBLICITÀ / CAMPAGNE"
+      ],
+      "services": [
+        "Social Media, Digital Marketing, Advertising, Campaigns, Content Creation, Email Marketing",
+        "Redes sociales, publicidad y comunicación digital",
+        "Social media, pubblicità e comunicazione digitale"
+      ],
+      "role": {
+        "en": "Advertising and service communication: a clear visual hierarchy for inspection information, campaigns and social formats.",
+        "es": "Publicidad y comunicación de servicios: una jerarquía visual clara para información sobre revisiones, campañas y formatos sociales.",
+        "it": "Pubblicità e comunicazione dei servizi: una gerarchia visiva chiara per informazioni sulle revisioni, campagne e formati social."
+      },
+      "live": "https://controlvehicular.com.ar/",
+      "year": "2026",
+      "client": "Control Vehicular"
+    },
+    {
+      "slug": "gloow",
+      "title": "GLOOW Agency",
+      "cover": "/assets/images/covers/gloow.webp",
+      "category": [
+        "BRANDING / DIGITAL / ART DIRECTION",
+        "MARCA / DIGITAL / DIRECCIÓN DE ARTE",
+        "BRAND / DIGITALE / ART DIRECTION"
+      ],
+      "services": [
+        "Brand Identity, Digital Design, Social Media",
+        "Identidad de marca, diseño digital y redes sociales",
+        "Identità di marca, design digitale e social media"
+      ],
+      "role": {
+        "en": "Visual identity development and digital art direction, coordinating typography, expressive colour and flexible campaign compositions.",
+        "es": "Desarrollo de identidad visual y dirección de arte digital, coordinando tipografía, color expresivo y composiciones flexibles para campañas.",
+        "it": "Sviluppo dell’identità visiva e art direction digitale, coordinando tipografia, colore espressivo e layout flessibili per le campagne."
+      },
+      "live": "https://www.behance.net/robertinomarrazzo",
+      "year": "2026",
+      "client": "GLOOW Agency"
+    },
+    {
+      "slug": "buenos-aires-vending",
+      "title": "Buenos Aires Vending",
+      "cover": "/assets/images/covers/bav.webp",
+      "category": [
+        "BRANDING / SOCIAL MEDIA / CAMPAIGNS",
+        "MARCA / REDES / CAMPAÑAS",
+        "BRAND / SOCIAL / CAMPAGNE"
+      ],
+      "services": [
+        "Brand Identity, Art Direction, Advertising, Social Media, Digital Marketing",
+        "Identidad de marca, campañas y redes sociales",
+        "Identità di marca, campagne e social media"
+      ],
+      "role": {
+        "en": "Product-led art direction and consistent adaptations of the existing brand across advertising, digital communication and printed materials.",
+        "es": "Dirección de arte centrada en el producto y adaptaciones coherentes de la marca existente en publicidad, comunicación digital y materiales impresos.",
+        "it": "Art direction incentrata sul prodotto e adattamenti coerenti del brand esistente per pubblicità, comunicazione digitale e materiali stampati."
+      },
+      "live": "https://www.behance.net/robertinomarrazzo",
+      "year": "2026",
+      "client": "BAV"
+    },
+    {
+      "slug": "red-mutual",
+      "title": "Red Mutual",
+      "cover": "/assets/images/covers/red.webp",
+      "category": [
+        "BRAND IDENTITY / INSTITUTIONAL COMMUNICATION",
+        "IDENTIDAD DE MARCA / COMUNICACIÓN",
+        "BRAND IDENTITY / COMUNICAZIONE"
+      ],
+      "services": [
+        "Brand Identity, Institutional Communication, Campaigns",
+        "Identidad visual, comunicación institucional y campañas",
+        "Identità visiva, comunicazione istituzionale e campagne"
+      ],
+      "role": {
+        "en": "Institutional communication design, combining the established visual identity with campaign materials, editorial pieces and internal communications.",
+        "es": "Diseño de comunicación institucional que combina la identidad visual establecida con materiales de campaña, piezas editoriales y comunicación interna.",
+        "it": "Design della comunicazione istituzionale, combinando l’identità visiva consolidata con materiali di campagna, progetti editoriali e comunicazione interna."
+      },
+      "live": "https://www.behance.net/robertinomarrazzo",
+      "year": "2026",
+      "client": "Red Mutual"
+    },
+    {
+      "slug": "nicanor",
+      "title": "Nicanor",
+      "cover": "/assets/images/covers/nicanor.webp",
+      "category": [
+        "SOCIAL MEDIA / ADVERTISING",
+        "MARCA / GASTRONOMÍA / DIRECCIÓN DE ARTE",
+        "BRAND / OSPITALITÀ / ART DIRECTION"
+      ],
+      "services": [
+        "Social Media, Digital Marketing, Advertising, Campaigns, Menu Design, Promotional Materials, Email Marketing",
+        "Branding, dirección de arte y redes sociales",
+        "Branding, art direction e social media"
+      ],
+      "role": {
+        "en": "Editorial composition, menu design and promotional communication, with gastronomy as the main visual subject.",
+        "es": "Composición editorial, diseño de menú y comunicación promocional, con la gastronomía como protagonista visual.",
+        "it": "Composizione editoriale, design dei menu e comunicazione promozionale, con la gastronomia come protagonista visiva."
+      },
+      "live": "https://www.behance.net/robertinomarrazzo",
+      "year": "2026",
+      "client": "Nicanor"
+    },
+    {
+      "slug": "ipi-institute",
+      "title": "IPI Institute",
+      "cover": "/assets/images/covers/ipi.webp",
+      "category": [
+        "BRANDING / EDUCATION / COMMUNICATION",
+        "COMUNICACIÓN DE MARCA / EDUCACIÓN",
+        "COMUNICAZIONE DI MARCA / FORMAZIONE"
+      ],
+      "services": [
+        "Logo Design, Brand Identity, Social Media, Digital Marketing, Advertising, Campaigns, Internal Communications",
+        "Comunicación de marca, campañas y diseño digital",
+        "Comunicazione di marca, campagne e design digitale"
+      ],
+      "role": {
+        "en": "Educational and institutional communication, organising course information and promotional materials into a coherent visual language.",
+        "es": "Comunicación educativa e institucional, organizando información de cursos y materiales promocionales en un lenguaje visual coherente.",
+        "it": "Comunicazione formativa e istituzionale, organizzando informazioni sui corsi e materiali promozionali in un linguaggio visivo coerente."
+      },
+      "live": "https://www.behance.net/robertinomarrazzo",
+      "year": "2026",
+      "client": "IPI"
+    },
+    {
+      "slug": "eurorepar",
+      "title": "Eurorepar",
+      "cover": "/assets/images/covers/eurorepar.webp",
+      "category": [
+        "BRANDING / SOCIAL MEDIA / CAMPAIGNS",
+        "MARCA / REDES / CAMPAÑAS",
+        "BRAND / SOCIAL / CAMPAGNE"
+      ],
+      "services": [
+        "Brand Identity, Social Media, Digital Marketing, Advertising, Campaigns, Promotional Materials",
+        "Comunicación de marca, publicidad y redes sociales",
+        "Comunicazione di marca, pubblicità e social media"
+      ],
+      "role": {
+        "en": "Adaptation of the established international brand identity for service-focused promotional and digital campaigns.",
+        "es": "Adaptación de la identidad internacional de marca establecida para campañas promocionales y digitales centradas en los servicios.",
+        "it": "Adattamento dell’identità internazionale consolidata del brand per campagne promozionali e digitali incentrate sui servizi."
+      },
+      "live": "https://www.behance.net/robertinomarrazzo",
+      "year": "2025",
+      "client": "Eurorepar"
+    },
+    {
+      "slug": "push-app",
+      "title": "Push App",
+      "cover": "/assets/images/push-app/cover.webp",
+      "category": [
+        "BRAND IDENTITY / PRODUCT DESIGN",
+        "IDENTIDAD VISUAL / DISEÑO DE PRODUCTO",
+        "IDENTITÀ VISIVA / PRODUCT DESIGN"
+      ],
+      "services": [
+        "Visual identity, art direction, mobile UX/UI and a reusable component library in Figma.",
+        "Identidad visual, dirección de arte, UX/UI móvil y biblioteca de componentes reutilizables en Figma.",
+        "Identità visiva, art direction, UX/UI mobile e libreria di componenti riutilizzabili in Figma."
+      ],
+      "role": {
+        "en": "Visual identity, art direction, mobile UX/UI and a reusable component library in Figma.",
+        "es": "Identidad visual, dirección de arte, UX/UI móvil y biblioteca de componentes reutilizables en Figma.",
+        "it": "Identità visiva, art direction, UX/UI mobile e libreria di componenti riutilizzabili in Figma."
+      }
+    }
+  ],
+  "copy": {
+    "en": {
+      "nav": [
+        "About",
+        "Services",
+        "Contact"
+      ],
+      "talk": "Let’s talk",
+      "heroEyebrow": "Senior graphic designer · Visual identity",
+      "headline": [
+        "I design brands.",
+        "I build systems."
+      ],
+      "hero": "Senior graphic designer creating visual identities, brand systems and campaigns. Based in Italy, working worldwide.",
+      "work": "View my work",
+      "scroll": "Scroll to explore",
+      "featured": "Featured projects",
+      "moreProjects": "View more projects",
+      "categories": [
+        "Branding / Social Media",
+        "Branding / Web",
+        "Branding / Digital",
+        "Branding / Social Media",
+        "Brand Identity / Communication",
+        "Branding / Art Direction",
+        "Brand Communication / Campaigns",
+        "Brand Communication / Campaigns"
+      ],
+      "services": [
+        "Services",
+        "Visual solutions for your brand.",
+        [
+          "Brand Identity",
+          "Social Media",
+          "Digital Design",
+          "Editorial Design"
+        ],
+        [
+          "Brand identities, visual systems and practical guidelines built to scale.",
+          "Creative direction, campaigns and consistent social media communication.",
+          "Web visuals, presentations and digital assets designed for clarity.",
+          "Reports, brochures and printed pieces with clear editorial hierarchy."
+        ]
+      ],
+      "about": [
+        "About me",
+        "I’m Robertino, a graphic designer with 10+ years of experience.",
+        "I turn complex communication needs into clear identities, campaigns and scalable visual systems.",
+        "More about me"
+      ],
+      "facts": [
+        "From Argentina",
+        "Based in Messina, Italy",
+        "Open to global projects",
+        "Remote collaboration",
+        "Languages"
+      ],
+      "brands": "Brands I’ve worked with",
+      "cta": [
+        "Let’s work together",
+        "Have a project<br>in mind?",
+        "Let’s create something great.<br>I’m open to new opportunities worldwide.",
+        "Get in touch"
+      ],
+      "footer": [
+        "Work",
+        "About",
+        "Services",
+        "© 2026 Robertino Marrazzo. All rights reserved.",
+        "Visual solutions for a real world."
+      ],
+      "meta": [
+        "Client",
+        "Year",
+        "Services"
+      ],
+      "case": "Project case study",
+      "prev": "Previous project",
+      "next": "Next project",
+      "bio": [
+        "I am Robertino Marrazzo, a senior graphic designer and Visual Communication Design graduate from Universidad Nacional del Litoral.",
+        "For over 10 years I have worked with agencies, companies and independent projects, creating brand identities, campaigns and visual communication systems.",
+        "My approach combines strategy, art direction and production to create consistent visual languages across digital, editorial and physical media.",
+        "Based in Italy, I work with international clients and creative teams in Spanish, Italian and English."
+      ],
+      "contact": {
+        "name": "Your name",
+        "email": "Email",
+        "brand": "Brand / project",
+        "location": "Country / city",
+        "service": "What are you looking for?",
+        "branding": "Brand identity",
+        "social": "Social media",
+        "digital": "Digital design",
+        "editorial": "Editorial design",
+        "other": "Other / Not sure yet",
+        "message": "Tell me about your project...",
+        "send": "Send inquiry",
+        "privacy": "Your information is sent via Formspree and used to respond to your inquiry. Please do not include sensitive information.",
+        "intro": "Tell me about your brand, what you need and where you want to go. Let’s create something together.",
+        "based": "Argentina · Italy · Worldwide",
+        "whatsapp": "Chat on WhatsApp",
+        "preview": "Preview only — email delivery is not connected yet.",
+        "sending": "Sending…",
+        "success": "Thank you! Your inquiry has been submitted.",
+        "error": "Unable to send. Please try again or contact me by email."
+      }
+    },
+    "es": {
+      "nav": [
+        "Sobre mí",
+        "Servicios",
+        "Contacto"
+      ],
+      "talk": "Hablemos",
+      "heroEyebrow": "Diseñador gráfico senior · Identidad visual",
+      "headline": [
+        "Diseño marcas.",
+        "Construyo sistemas."
+      ],
+      "hero": "Diseñador gráfico senior especializado en identidades visuales, sistemas de marca y campañas. Desde Italia, para todo el mundo.",
+      "work": "Ver proyectos",
+      "scroll": "Deslizá para explorar",
+      "featured": "Proyectos destacados",
+      "moreProjects": "Ver más proyectos",
+      "categories": [
+        "Branding / Redes sociales",
+        "Branding / Web",
+        "Branding / Digital",
+        "Branding / Redes sociales",
+        "Identidad de marca / Comunicación",
+        "Branding / Dirección de arte",
+        "Comunicación de marca / Campañas",
+        "Comunicación de marca / Campañas"
+      ],
+      "services": [
+        "Servicios",
+        "Soluciones visuales para tu marca.",
+        [
+          "Identidad de marca",
+          "Redes sociales",
+          "Diseño digital",
+          "Diseño editorial"
+        ],
+        [
+          "Identidades, sistemas visuales y guías de marca pensadas para crecer.",
+          "Dirección creativa, campañas y comunicación visual coherente en redes.",
+          "Diseño web, presentaciones y piezas digitales centradas en la claridad.",
+          "Informes, folletos y piezas impresas con jerarquía editorial clara."
+        ]
+      ],
+      "about": [
+        "Sobre mí",
+        "Soy Robertino, diseñador gráfico con más de 10 años de experiencia.",
+        "Transformo necesidades de comunicación en identidades, campañas y sistemas visuales coherentes y escalables.",
+        "Más sobre mí"
+      ],
+      "facts": [
+        "De Argentina",
+        "Con base en Mesina, Italia",
+        "Abierto a proyectos globales",
+        "Colaboración remota",
+        "Idiomas"
+      ],
+      "brands": "Marcas con las que trabajé",
+      "cta": [
+        "Trabajemos juntos",
+        "¿Tenés un proyecto<br>en mente?",
+        "Creemos algo excelente.<br>Estoy abierto a nuevas oportunidades en todo el mundo.",
+        "Contactame"
+      ],
+      "footer": [
+        "Proyectos",
+        "Sobre mí",
+        "Servicios",
+        "© 2026 Robertino Marrazzo. Todos los derechos reservados.",
+        "Soluciones visuales para el mundo real."
+      ],
+      "meta": [
+        "Cliente",
+        "Año",
+        "Servicios"
+      ],
+      "case": "Caso de estudio del proyecto",
+      "prev": "Proyecto anterior",
+      "next": "Proyecto siguiente",
+      "bio": [
+        "Soy Robertino Marrazzo, diseñador gráfico senior y licenciado en Diseño de la Comunicación Visual por la Universidad Nacional del Litoral.",
+        "Durante más de 10 años trabajé en agencias, empresas y proyectos independientes, desarrollando identidades, campañas y sistemas de comunicación visual.",
+        "Mi enfoque integra estrategia, dirección de arte y ejecución para construir lenguajes visuales coherentes en soportes digitales, editoriales y físicos.",
+        "Desde Italia colaboro con clientes y equipos creativos de distintos países en español, italiano e inglés."
+      ],
+      "contact": {
+        "name": "Tu nombre",
+        "email": "Email",
+        "brand": "Marca / proyecto",
+        "location": "País / ciudad",
+        "service": "¿Qué estás buscando?",
+        "branding": "Identidad de marca",
+        "social": "Redes sociales",
+        "digital": "Diseño digital",
+        "editorial": "Diseño editorial",
+        "other": "Otro / Todavía no lo sé",
+        "message": "Contame sobre tu proyecto...",
+        "send": "Enviar consulta",
+        "privacy": "Tus datos se envían a través de Formspree y se utilizan para responder a tu consulta. No incluyas información sensible.",
+        "intro": "Contame sobre tu marca, qué necesitás y hacia dónde querés ir. Creemos algo juntos.",
+        "based": "Argentina · Italy · Worldwide",
+        "whatsapp": "Escribime por WhatsApp",
+        "preview": "Vista previa: el envío de correos aún no está conectado.",
+        "sending": "Enviando…",
+        "success": "¡Gracias! Tu consulta fue enviada.",
+        "error": "No se pudo enviar. Volvé a intentar o escribime por email."
+      }
+    },
+    "it": {
+      "nav": [
+        "Chi sono",
+        "Servizi",
+        "Contatti"
+      ],
+      "talk": "Parliamone",
+      "heroEyebrow": "Graphic designer senior · Identità visiva",
+      "headline": [
+        "Progetto brand.",
+        "Creo sistemi."
+      ],
+      "hero": "Senior graphic designer specializzato in identità visive, sistemi di marca e campagne. Dall’Italia, per progetti internazionali.",
+      "work": "Scopri i progetti",
+      "scroll": "Scorri per esplorare",
+      "featured": "Progetti in evidenza",
+      "moreProjects": "Vedi altri progetti",
+      "categories": [
+        "Branding / Social media",
+        "Branding / Web",
+        "Branding / Digitale",
+        "Branding / Social media",
+        "Brand identity / Comunicazione",
+        "Branding / Art direction",
+        "Comunicazione di marca / Campagne",
+        "Comunicazione di marca / Campagne"
+      ],
+      "services": [
+        "Servizi",
+        "Soluzioni visive per il tuo brand.",
+        [
+          "Brand identity",
+          "Social media",
+          "Design digitale",
+          "Design editoriale"
+        ],
+        [
+          "Identità, sistemi visivi e linee guida di marca pensati per crescere.",
+          "Direzione creativa, campagne e comunicazione social coerente.",
+          "Design web, presentazioni e risorse digitali chiare ed efficaci.",
+          "Report, brochure e materiali stampati con gerarchia editoriale chiara."
+        ]
+      ],
+      "about": [
+        "Chi sono",
+        "Sono Robertino, graphic designer con oltre 10 anni di esperienza.",
+        "Trasformo le esigenze di comunicazione in identità, campagne e sistemi visivi chiari e coerenti.",
+        "Scopri di più"
+      ],
+      "facts": [
+        "Dall’Argentina",
+        "Base a Messina, Italia",
+        "Disponibile per progetti globali",
+        "Collaborazione da remoto",
+        "Lingue"
+      ],
+      "brands": "Brand con cui ho lavorato",
+      "cta": [
+        "Lavoriamo insieme",
+        "Hai un progetto<br>in mente?",
+        "Creiamo qualcosa di speciale.<br>Sono aperto a nuove opportunità in tutto il mondo.",
+        "Contattami"
+      ],
+      "footer": [
+        "Progetti",
+        "Chi sono",
+        "Servizi",
+        "© 2026 Robertino Marrazzo. Tutti i diritti riservati.",
+        "Soluzioni visive per il mondo reale."
+      ],
+      "meta": [
+        "Cliente",
+        "Anno",
+        "Servizi"
+      ],
+      "case": "Caso studio del progetto",
+      "prev": "Progetto precedente",
+      "next": "Progetto successivo",
+      "bio": [
+        "Sono Robertino Marrazzo, senior graphic designer e laureato in Design della Comunicazione Visiva presso l’Universidad Nacional del Litoral.",
+        "Da oltre 10 anni lavoro con agenzie, aziende e progetti indipendenti, sviluppando identità, campagne e sistemi di comunicazione visiva.",
+        "Il mio approccio unisce strategia, art direction e realizzazione per creare linguaggi visivi coerenti su media digitali, editoriali e fisici.",
+        "Dall’Italia collaboro con clienti e team creativi internazionali in spagnolo, italiano e inglese."
+      ],
+      "contact": {
+        "name": "Il tuo nome",
+        "email": "Email",
+        "brand": "Brand / progetto",
+        "location": "Paese / città",
+        "service": "Cosa stai cercando?",
+        "branding": "Identità di marca",
+        "social": "Social media",
+        "digital": "Design digitale",
+        "editorial": "Design editoriale",
+        "other": "Altro / Non so ancora",
+        "message": "Raccontami il tuo progetto...",
+        "send": "Invia richiesta",
+        "privacy": "I tuoi dati vengono inviati tramite Formspree e utilizzati per rispondere alla richiesta. Non includere informazioni sensibili.",
+        "intro": "Raccontami del tuo brand, di cosa hai bisogno e dove vuoi arrivare. Creiamo qualcosa insieme.",
+        "based": "Argentina · Italy · Worldwide",
+        "whatsapp": "Scrivimi su WhatsApp",
+        "preview": "Anteprima: l’invio delle email non è ancora attivo.",
+        "sending": "Invio in corso…",
+        "success": "Grazie! La richiesta è stata inviata.",
+        "error": "Impossibile inviare. Riprova o contattami via email."
+      }
+    }
+  }
+}

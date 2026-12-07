@@ -1,0 +1,21 @@
+{
+  "framework": null,
+  "buildCommand": "node site/build.cjs",
+  "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "portfolio-v3": false
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}
