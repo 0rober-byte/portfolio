@@ -420,9 +420,8 @@
  'use strict';
  const descriptions={"en":[["Brand Identity","The original shield, kettlebell and green-and-white wordmark establish a distinctive identity rooted in strength and training."],["Visual System","The official logo and core palette are complemented by proposed editorial typography, a 12-column grid and annotation resources for the case study."],["Product Experience","The current login screen and proposed redesign illustrate the journey from home to class booking, Daily WOD and My Fit."],["Brand in Action","Concept applications extend the identity into session booking, workout communication and a sample training summary; figures are illustrative."]],"es":[["Identidad de marca","El escudo original, la pesa rusa y el logotipo verde y blanco construyen una identidad distintiva vinculada a la fuerza y el entrenamiento."],["Sistema visual","El logo y la paleta oficiales se complementan con una propuesta editorial de tipografía, retícula de 12 columnas y recursos de anotación para el caso de estudio."],["Experiencia de producto","La pantalla de acceso actual y las propuestas de rediseño ilustran el recorrido desde el inicio hasta la reserva de clases, Daily WOD y My Fit."],["Marca en acción","Las aplicaciones conceptuales trasladan la identidad a la reserva, la comunicación de entrenamientos y un resumen de actividad de ejemplo; los datos son ilustrativos."]],"it":[["Identità di marca","Lo scudo originale, il kettlebell e il logotipo verde e bianco definiscono un’identità distintiva legata alla forza e all’allenamento."],["Sistema visivo","Il logo e la palette ufficiali sono affiancati da una proposta editoriale di tipografia, griglia a 12 colonne e annotazioni per il case study."],["Esperienza di prodotto","La schermata di accesso attuale e le proposte di redesign illustrano il percorso dalla home alla prenotazione, al Daily WOD e a My Fit."],["Il brand in azione","Le applicazioni concettuali estendono l’identità alla prenotazione, alla comunicazione degli allenamenti e a un riepilogo di esempio; i dati sono illustrativi."]]};
  const labels={en:['Brand Kit','App preview','Preview coming soon'],es:['Identidad y sistema visual','Vista previa de la app','Próximamente'],it:['Identità e sistema visivo','Anteprima dell’app','Prossimamente']};
- const previewUrl='https://embed.figma.com/proto/lJbmzy4gKe8kOXwoyJqYvV/Push-App-3.0-QA?node-id=1672-8831&embed-host=robertinomarrazzo&scaling=contain&content-scaling=fixed&device-frame=false&footer=false&viewport-controls=false&show-proto-sidebar=false';
- const fullPreviewUrl='https://www.figma.com/proto/lJbmzy4gKe8kOXwoyJqYvV/Push-App-3.0-QA?node-id=1672-8831&scaling=contain&hide-ui=1';
- const previewLabels={en:'Open prototype in Figma ↗',es:'Abrir prototipo en Figma ↗',it:'Apri prototipo in Figma ↗'};
+ const appUrl='/projects/push-app/live/?demo=1';
+ const previewLabels={en:'Open demo in a new tab ↗',es:'Abrir demo en otra pestaña ↗',it:'Apri la demo in una nuova scheda ↗'};
  const css=document.createElement('style');css.textContent=`
  .case-modal .case-main.push-app-hero{display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,324px) minmax(0,1.1fr)!important;grid-template-areas:'copy phone process';justify-content:start!important;align-items:start!important;gap:clamp(24px,2.6vw,42px)!important;padding:clamp(20px,4vw,48px) 0}
  .case-modal .case-main.push-app-hero>.case-copy{display:block!important;order:0!important;padding:0!important;grid-area:copy!important;align-self:start!important;min-width:0!important;text-align:left!important}
@@ -442,19 +441,8 @@
  #case-content .cover-wrap.push-cover-hidden{display:none!important}
  .push-app-hero>.push-phone-wrap{grid-area:phone!important;align-self:start!important;order:0!important;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;padding:0}
  .push-phone-wrap .push-demo-kicker{font:400 11px/1.5 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.04em;color:inherit}
- .push-phone-wrap .push-phone-frame{width:min(100%,324px);aspect-ratio:324/642;box-sizing:border-box;position:relative;background:#141414;border:8px solid #252525;border-radius:38px;box-shadow:0 12px 35px #0003;overflow:hidden;padding:0}
- .push-phone-frame:before{content:'';position:absolute;z-index:2;pointer-events:none;top:8px;left:50%;transform:translateX(-50%);width:74px;height:20px;border-radius:20px;background:#141414}
- .push-phone-frame iframe{border:0;width:100%;height:100%;display:block;background:white;border-radius:30px}
- /* Preserve a fixed reference Figma viewport, then crop only its surrounding
-    viewer chrome using the scale measured from the supplied screenshot. */
- .push-phone-wrap .push-phone-frame.has-prototype{aspect-ratio:324/682}
- .push-phone-frame.has-prototype:before{display:none}
- .push-phone-frame.has-prototype iframe{position:absolute;top:50%;left:50%;width:308px!important;height:626px!important;max-width:none!important;max-height:none!important;border-radius:0;transform-origin:center;transform:translate(-50%,-50%) scale(var(--push-proto-zoom,1.64));}
- /* Touch/narrow layouts use Figma's own contain sizing without the desktop crop.
-    Applying the desktop magnification to the mobile viewer clips its interface. */
- @media (max-width:900px), (hover:none) and (pointer:coarse){
-   .push-phone-frame.has-prototype iframe{inset:0!important;width:100%!important;height:100%!important;transform:none!important;transform-origin:initial!important;}
- }
+ .push-phone-wrap .push-phone-frame{width:min(100%,324px);aspect-ratio:324/642;box-sizing:border-box;position:relative;background:#0b0b0b;border:8px solid #252525;border-radius:32px;box-shadow:0 12px 35px #0003;overflow:hidden;padding:0}
+ .push-phone-frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;border-radius:24px;background:#0b0b0b}
  .push-phone-wrap .push-preview-link{font:inherit;font-size:12px;line-height:1.5;color:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.8}
  .push-phone-wrap .push-preview-link:hover{opacity:1}
  .push-phone-placeholder{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;background:#f4f4f4;color:#686868;border-radius:30px;font-size:12px;line-height:1.5}
@@ -484,16 +472,26 @@
    }
    hero.classList.toggle('push-app-hero',active);
    let wrap=hero.querySelector('.push-phone-wrap');
-   if(!active){wrap?.querySelector('.push-phone-frame')?._pushResizeObserver?.disconnect();wrap?.remove();return;}
+   if(!active){wrap?.remove();return;}
    if(!wrap){
-     wrap=document.createElement('div');wrap.className='push-phone-wrap';
-     wrap.innerHTML='<div class="push-phone-frame"></div>';
-     const screen=wrap.querySelector('.push-phone-frame');
-     if(previewUrl){const frame=document.createElement('iframe');frame.title='Push App — interactive Figma prototype';frame.src=previewUrl;frame.loading='lazy';frame.setAttribute('allowfullscreen','');frame.setAttribute('allow','fullscreen');screen.classList.add('has-prototype');screen.append(frame);const fit=()=>{if(screen.clientWidth&&screen.clientHeight){const zoom=Math.max(screen.clientWidth/(308*212/346),screen.clientHeight/(626*459/705));screen.style.setProperty('--push-proto-zoom',String(zoom));}};if(typeof ResizeObserver!=='undefined'){screen._pushResizeObserver=new ResizeObserver(fit);screen._pushResizeObserver.observe(screen);}frame.addEventListener('load',fit);const link=document.createElement('a');link.className='push-preview-link';link.href=fullPreviewUrl;link.target='_blank';link.rel='noopener noreferrer';wrap.append(link);}else{screen.innerHTML='<div class="push-phone-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span></div>';}
+     wrap=document.createElement('div');
+     wrap.className='push-phone-wrap';
+     const screen=document.createElement('div');
+     screen.className='push-phone-frame';
+     const frame=document.createElement('iframe');
+     frame.src=appUrl;
+     frame.title='Push App';
+     frame.loading='lazy';
+     screen.append(frame);
+     const link=document.createElement('a');
+     link.className='push-preview-link';
+     link.href=appUrl;
+     link.target='_blank';
+     link.rel='noopener noreferrer';
+     wrap.append(screen,link);
      hero.append(wrap);
    }
-   const placeholder=wrap.querySelector('.push-phone-placeholder span');if(placeholder)placeholder.textContent=labels[lang][2];
-   const link=wrap.querySelector('.push-preview-link');if(link)link.textContent=previewLabels[lang];
+   wrap.querySelector('.push-preview-link').textContent=previewLabels[lang];
  }
  function gallery(g,active,lang,isModal){
    if(!g)return;

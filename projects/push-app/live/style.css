@@ -1,0 +1,58 @@
+@font-face {
+  font-family: Montserrat;
+  src: url('./assets/montserrat.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --black: #0b0b0b;
+  --green: #7db928;
+  --lime: #a4e62c;
+  --muted: #c0bfbc;
+  --panel: linear-gradient(115deg,#242424,#191919);
+  --edge: #414140;
+  --radius: 12px;
+}
+* { box-sizing:border-box }
+body { margin:0;color:#fafaf9;font:500 14px/1.35 Montserrat,Arial,sans-serif;-webkit-font-smoothing:antialiased }
+button,input { font:inherit }
+button { border:0;background:transparent;color:inherit;cursor:pointer }
+button:focus-visible,input:focus-visible { outline:2px solid var(--lime);outline-offset:3px }
+button:active:not(:disabled) { filter:brightness(.91) }
+h1,h2,h3,p { margin:0 }
+h1,h2,h3,b,strong { font-weight:780 }
+h1,h2,h3 { letter-spacing:-.043em;line-height:1.04 }
+h1 { font-size:clamp(32px,9vw,45px) } h2 { font-size:clamp(20px,5.5vw,26px) }
+em { color:var(--lime);font-style:normal }
+small { display:block;color:var(--muted);font-size:11px;line-height:1.35 }
+p { line-height:1.45;color:#d4d3d0 }
+.icon { width:24px;height:24px;flex-shrink:0;vertical-align:middle }
+.brand { display:block;object-fit:contain;flex-shrink:0 }
+.rule { display:block;width:36px;height:4px;margin-bottom:10px;background:var(--lime) }
+/* Shared forms, detail pages and confirmation sheets. */
+.card,.menu-row,.input-row,.notice,.empty { border:1px solid var(--edge);background:var(--panel);border-radius:var(--radius) }
+.titlebar { display:flex;align-items:center;gap:13px;padding:6px 3px 17px }
+.titlebar button { padding:4px;display:grid;place-items:center }
+.titlebar h1 { font-size:22px }.titlebar>.icon { margin-left:auto;width:20px }
+.primary,.outline { width:100%;min-height:43px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:750;margin:10px 0 }
+.primary { color:#111;background:linear-gradient(110deg,#a8eb33,#99dd2a) }
+.primary .icon,.outline .icon { width:17px;height:17px }.outline { border:1px solid var(--lime) }
+.text-btn { display:block;width:100%;padding:10px;font-size:12px;text-align:center }
+.menu-row { display:flex;align-items:center;width:100%;text-align:left;gap:12px;padding:10px 12px;margin:6px 0;min-height:46px }
+.menu-icon { display:inline-flex;align-items:center;padding-right:12px;border-right:2px solid var(--green);align-self:stretch }
+.row-copy { flex:1 }.row-copy b { font-size:15px;letter-spacing:-.024em }
+.disc { border-radius:100%;display:inline-grid;place-items:center;width:23px;height:23px;background:#393939 }.disc .icon {width:14px;height:14px}
+.articles { padding:0 8px 3px 40px }.articles button { display:flex;width:100%;justify-content:space-between;text-align:left;padding:10px 0;align-items:center;border-bottom:1px solid #343434 }.articles .icon { width:14px }
+.auth section { padding:0 6% 20px }.login-photo { display:grid;place-items:center }.login-photo .brand { width:42%;max-height:58% }
+.auth h1 { margin-bottom:15px }.auth section>.rule { margin-top:7px }.auth form { margin:12px 0 }
+.input-row { display:flex;align-items:center;gap:13px;padding:0 14px;min-height:46px;margin:9px 0 }
+.input-row input { border:0;border-left:1px solid #777;padding:0 12px;background:transparent;color:#fff;min-width:0;width:100%;height:25px;font-size:16px }
+.auth .primary { margin:18px 0 12px;font-size:16px }.footnote { text-align:center;margin:10px auto }
+.card,.notice,.empty { padding:17px;margin:10px 0 }.card h2 { margin:8px 0 }.card p,.empty { font-size:13px }.kicker { color:var(--lime);font-size:10px;letter-spacing:.055em }
+.notice { display:flex;align-items:center;gap:13px }.notice p { flex:1 }.notice button,.modal-close { font-size:25px }
+.overlay { position:fixed;inset:0;z-index:10;background:#000a;display:flex;align-items:flex-end;justify-content:center }
+.modal { position:relative;background:#202020;border:1px solid #414141;border-radius:20px 20px 0 0;max-height:86dvh;overflow:auto }
+.modal h2 { margin:13px 0;font-size:28px }.modal-close { position:absolute;right:15px;top:10px }.modal p { margin:8px 0 14px }
+
