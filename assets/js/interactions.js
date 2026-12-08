@@ -7,7 +7,6 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const ease = 'cubic-bezier(.2,.72,.18,1)';
   const grid = document.querySelector('.cards');
-  const layoutMenu = document.querySelector('.layouts');
   const orbit = document.querySelector('.orbit');
 
   // Fade the current document without changing normal history or same-page anchors.
@@ -81,37 +80,46 @@
   function updateLanguage() {
     splitIntro();
     rollingLinks();
-    if (layoutMenu) {
-      const current = layoutMenu.querySelector('[aria-pressed=true]');
-      layoutMenu.querySelector('summary').setAttribute('aria-label',
-        layoutMenu.querySelector('summary [data-es]').textContent + ' · ' + current.textContent);
-    }
   }
   updateLanguage();
   document.addEventListener('rob:language', updateLanguage);
 
-  const mark = document.querySelector('.splash .brandmark');
-  if (mark) {
-    mark.addEventListener('pointermove', e => {
-      if (!fine.matches || reduce.matches || e.pointerType === 'touch') return;
-      const bounds = mark.getBoundingClientRect();
-      mark.style.setProperty('--mark-x', (e.clientX - bounds.left) + 'px');
-      mark.style.setProperty('--mark-y', (e.clientY - bounds.top) + 'px');
-    }, {passive: true});
-  }
-
   if ('IntersectionObserver' in window) {
-    const targets = list('.work-tools .rule, .cards .art, .profile p, .portrait, .career-heading, .career-item, .services article, .client-row, .end-title, .end-columns, .tile');
+    const selectors = [
+      '.work-tools', '.cards .card', '.archive .rule', '.tile', '.profile p', '.portrait',
+      '.career-heading', '.career-item', '.services h2', '.services article', '.clients .eyebrow', '.client-row',
+      '.contact-form', '.contact-details', '.cta h1', '.end-title', '.end-columns', '.legal',
+      '.case .eyebrow', '.case .cover-wrap', '.case .process-title', '.case .process-step',
+      '.case .section-head', '.case .gallery figure', '.case .brand-kit h2', '.case .brand-kit figure',
+      '.case .digital-brand-applications h2', '.case .digital-app-label', '.case .digital-brand-applications figure',
+      '.case .closing-inner', '.case .credits', '.case .next', '.case .push-phone-wrap'
+    ].join(',');
+    const pending = new Set();
+    function show(el) {
+      observer.unobserve(el);
+      pending.delete(el);
+      el.removeAttribute('data-await-scroll');
+    }
     const observer = new IntersectionObserver(entries => {
-      for (const {target, isIntersecting} of entries) {
-        if (!isIntersecting) continue;
-        observer.unobserve(target);
-        if (!reduce.matches && !(target.closest('.cards') && grid.dataset.mode !== 'two' && grid.dataset.mode !== 'three')) {
-          target.animate([{opacity: 0, translate: '0 17px'}, {opacity: 1, translate: '0 0'}], {duration: 580, easing: ease});
-        }
+      entries.forEach(entry => { if (entry.isIntersecting) show(entry.target); });
+    }, {rootMargin:'0px 0px -2% 0px'});
+    function prepare() {
+      if (reduce.matches) { [...pending].forEach(show); return; }
+      for (const el of list(selectors)) {
+        if (el.hasAttribute('data-scroll-item') || el.parentElement.closest('[data-scroll-item]')) continue;
+        el.setAttribute('data-scroll-item','');
+        if (el.getBoundingClientRect().bottom < 0 || el.closest('.cards[data-mode="fan"]')) continue;
+        el.setAttribute('data-await-scroll','');
+        pending.add(el);
+        observer.observe(el);
       }
-    }, {rootMargin: '0px 0px -14px'});
-    targets.forEach(target => observer.observe(target));
+    }
+    prepare();
+    reduce.addEventListener('change',prepare);
+    document.addEventListener('focusin',e=>{const el=e.target.closest('[data-await-scroll]');if(el)show(el)});
+    grid?.addEventListener('rob:layout',()=>{
+      if(grid.dataset.mode==='fan') list('[data-await-scroll]',grid).forEach(show);
+    });
   }
 
   if (grid) {
@@ -237,7 +245,6 @@
           card.removeAttribute('aria-label');
         });
       }
-      layoutMenu.querySelector('summary').setAttribute('aria-label', layoutMenu.querySelector('summary span').textContent + ' · ' + layoutMenu.querySelector('[aria-pressed=true]').textContent);
       if (!before || reduce.matches) { before = undefined; return; }
       transitions = cards.flatMap((card, i) => {
         const rect = card.getBoundingClientRect();
@@ -304,27 +311,48 @@
     project();
   }
 
-  if (grid) {
-    const cursor = document.createElement('div');
-    cursor.className = 'work-cursor';
-    cursor.setAttribute('aria-hidden', 'true');
-    const arrow = document.createElement('span');
-    arrow.textContent = '↗';
-    cursor.append(arrow);
-    document.body.append(cursor);
-    const clear = () => { cursor.removeAttribute('data-state'); grid.classList.remove('has-cursor'); };
-    document.addEventListener('pointermove', e => {
-      if (!fine.matches || reduce.matches || e.pointerType === 'touch' || grid.dataset.mode === 'fan') { clear(); return; }
-      const card = e.target.closest('.card');
-      if (!card || !grid.contains(card)) { clear(); return; }
-      grid.classList.add('has-cursor');
-      cursor.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
-      cursor.dataset.state = e.target.closest('.art') || grid.dataset.mode === 'list' ? 'open' : 'ring';
-    }, {passive: true});
-    grid.addEventListener('pointerleave', clear);
-    grid.addEventListener('rob:layout', clear);
-    document.addEventListener('scroll', clear, {passive: true});
-    window.addEventListener('blur', clear);
-    reduce.addEventListener('change', clear);
+  // Keep the native pointer for text selection and precise positioning.
+  const cursor = document.createElement('div');
+  cursor.className = 'work-cursor';
+  cursor.setAttribute('aria-hidden','true');
+  const arrow = document.createElement('span');
+  arrow.textContent = '↗';
+  cursor.append(arrow);
+  document.body.append(cursor);
+  const projects = '.card, .orbit a, .tile, .orbit [data-archive-item], .case .next, .case [data-source], .case .brand-kit figure a, .case .push-preview-link';
+  let x=0, y=0, px=0, py=0, frame=0, visible=false;
+  function clearCursor() {
+    visible=false;
+    cancelAnimationFrame(frame);
+    frame=0;
+    delete cursor.dataset.state;
   }
+  function renderCursor() {
+    const speed=reduce.matches?1:.4;
+    px+=(x-px)*speed;
+    py+=(y-py)*speed;
+    cursor.style.transform='translate3d('+px+'px,'+py+'px,0)';
+    frame=Math.abs(x-px)+Math.abs(y-py)>.3?requestAnimationFrame(renderCursor):0;
+  }
+  function cursorAt(target) {
+    // A native dialog paints in the top layer; its follower must live there too.
+    const host=target?.closest('dialog[open]') || document.querySelector('dialog[open]') || document.body;
+    if(cursor.parentElement!==host) host.append(cursor);
+    cursor.dataset.state=target?.closest(projects)&&!target.closest('.dragging')?'project':'dot';
+  }
+  function follow(e) {
+    if(e.pointerType==='touch' || !fine.matches) { clearCursor(); return; }
+    x=e.clientX;y=e.clientY;
+    if(!visible){px=x;py=y;visible=true}
+    cursorAt(e.target);
+    if(!frame)renderCursor();
+  }
+  document.addEventListener('pointermove',follow,{passive:true});
+  document.addEventListener('pointerover',follow,{passive:true});
+  document.addEventListener('scroll',()=>{if(visible)cursorAt(document.elementFromPoint(x,y))},{passive:true,capture:true});
+  document.addEventListener('close',()=>{if(visible)cursorAt(document.elementFromPoint(x,y))},true);
+  document.documentElement.addEventListener('pointerleave',clearCursor);
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')clearCursor()},{passive:true});
+  window.addEventListener('blur',clearCursor);
+  fine.addEventListener('change',clearCursor);
 })();

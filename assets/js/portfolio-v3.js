@@ -47,18 +47,60 @@ function setMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria
 menu.onclick=()=>setMenu(menu.getAttribute('aria-expanded')!=='true');
 nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 const chooser=one('.layouts');
-document.addEventListener('click',e=>{if(chooser&&!chooser.contains(e.target))chooser.open=false;if(!e.target.closest('.mast'))setMenu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(chooser?.open){chooser.open=false;chooser.querySelector('summary').focus()}if(nav.classList.contains('open')){setMenu(false);menu.focus()}}});
-function layout(mode){
+document.addEventListener('click', e=>{if(!e.target.closest('.mast'))setMenu(false)});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && nav.classList.contains('open')) {setMenu(false);menu.focus()}
+});
+if(chooser) {
+  const trigger=chooser.querySelector('.view-trigger');
+  const options=chooser.querySelector('[role=menu]');
+  const choices=all('[data-layout]');
   const cards=one('.cards');
-  if(cards.dataset.mode!==mode) cards.dispatchEvent(new Event('rob:beforelayout'));
-  cards.dataset.mode=mode;
-  all('[data-layout]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.layout===mode));
-  cards.dispatchEvent(new Event('rob:layout'));
-}
-if(chooser){
-  layout(['two','three','fan','list'].includes(get('layout'))?get('layout'):'two');
-  all('[data-layout]').forEach(button=>button.onclick=()=>{layout(button.dataset.layout);save('layout',button.dataset.layout);chooser.open=false;chooser.querySelector('summary').focus()});
+  const compact=matchMedia('(max-width:809px)');
+  let preferred=choices.find(b=>b.dataset.layout===get('layout'))?.dataset.layout||'two';
+  function nameTrigger() {
+    const current=choices.find(b=>b.dataset.layout===preferred);
+    trigger.setAttribute('aria-label',trigger.textContent.trim()+' · '+current.textContent.trim());
+  }
+  function showMenu(open, focus=false) {
+    trigger.setAttribute('aria-expanded',String(open));
+    options.hidden=!open;
+    if(focus && open) options.querySelector('[aria-checked=true]').focus({preventScroll:true});
+  }
+  function layout() {
+    const mode=compact.matches?'single':preferred;
+    if(cards.dataset.mode!==mode) cards.dispatchEvent(new Event('rob:beforelayout'));
+    cards.dataset.mode=mode;
+    choices.forEach(button=>button.setAttribute('aria-checked',String(button.dataset.layout===preferred)));
+    cards.dispatchEvent(new Event('rob:layout'));
+    nameTrigger();
+  }
+  trigger.onclick=e=>showMenu(options.hidden,e.detail===0);
+  trigger.onkeydown=e=>{
+    if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();showMenu(true,true)}
+  };
+  choices.forEach((button,index)=>{
+    button.onclick=()=>{
+      preferred=button.dataset.layout;
+      save('layout',preferred);
+      showMenu(false);
+      layout();
+      trigger.focus({preventScroll:true});
+    };
+    button.onkeydown=e=>{
+      const dest={ArrowDown:(index+1)%choices.length,ArrowUp:(index+choices.length-1)%choices.length,Home:0,End:choices.length-1}[e.key];
+      if(dest!==undefined){e.preventDefault();choices[dest].focus()}
+    };
+  });
+  document.addEventListener('pointerdown', e=>{if(!chooser.contains(e.target))showMenu(false)});
+  document.addEventListener('focusin', e=>{if(!chooser.contains(e.target))showMenu(false)});
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape' && !options.hidden){showMenu(false);trigger.focus()}
+    if(e.key==='Tab' && !options.hidden){showMenu(false);trigger.focus({preventScroll:true})}
+  });
+  compact.addEventListener('change',()=>{showMenu(false);layout()});
+  document.addEventListener('rob:language',nameTrigger);
+  layout();
 }
 const mediaButtons=all('[data-source]');
 const caseImages=all('.gallery .media img,.digital-brand-applications figure img');
