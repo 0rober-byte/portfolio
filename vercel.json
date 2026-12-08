@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node scripts/build-portfolio.cjs",
+  "outputDirectory": "dist"
+}

@@ -117,6 +117,7 @@
 (() => {
   'use strict';
   const cases = {
+  "gallardo-montali": ["Gallardo Montali","The presentation brings together signage, stationery, a gold-bar certificate and commercial banners, illustrating how the established visual language extends across physical and digital marketing applications.","La presentación reúne señalética, papelería, un certificado de lingotes y banners comerciales, mostrando cómo el lenguaje visual establecido se extiende a aplicaciones de marketing físicas y digitales.","La presentazione riunisce insegne, carta intestata, un certificato per lingotti e banner commerciali, mostrando come il linguaggio visivo consolidato si estenda alle applicazioni di marketing fisiche e digitali."],
   "chana-resto": [
     "Chaná Restó",
     "Olive tones, warm accents and food photography connect the restaurant’s atmosphere with menu promotions across Instagram feed, Stories and a web banner. The mockup demonstrates how a consistent visual language adapts to different formats.",
@@ -185,6 +186,10 @@
     .case-modal .case-gallery.case-four-up[hidden]{display:none!important}
     .case-four-up > *{min-width:0}
     .case-four-up img,.case-four-up video{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+    .gallardo-gallery .case-gallery-item,.gallardo-gallery .media{aspect-ratio:auto!important;background:transparent!important;overflow:hidden;border-radius:8px}
+    .gallardo-gallery img,.gallardo-gallery video{height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;max-height:none!important}
+    .gallardo-gallery .case-gallery-cell{background:transparent!important}
+    .gallardo-gallery .case-gallery-caption,.gallardo-gallery figcaption{font-family:inherit;text-transform:none;letter-spacing:normal}
     #case-content section:has(>.case-four-up)>.section-head{padding-top:0}
     #case-content .gallery.case-four-up{padding-bottom:0}
     #case-content .case-role.case-role-after-gallery,.case-modal .case-role.case-role-after-gallery{margin-top:clamp(30px,4vw,52px);margin-bottom:clamp(30px,4vw,52px)}
@@ -206,7 +211,7 @@
     const entry=cases[slug];
     if(!entry){section?.remove();return;}
     const lang=labels[document.documentElement.lang]?document.documentElement.lang:'en';
-    const label=labels[lang], caption=entry[{en:1,es:2,it:3}[lang]];
+    const label=slug==='gallardo-montali'?[labels[lang][0],({en:'Digital & print marketing — mockup',es:'Marketing digital e impreso — mockup',it:'Marketing digitale e stampa — mockup'})[lang]]:labels[lang], caption=entry[{en:1,es:2,it:3}[lang]];
     if(!section){
       section=document.createElement('section');
       section.className='digital-brand-applications';
@@ -237,6 +242,7 @@
 (() => {
  'use strict';
  const kits={
+  "gallardo-montali": ["Gallardo Montali",["The established GM monogram, navy, gold and ivory palette and serif-led typography express the brand’s premium character and sense of trust.","Modular composition, restrained iconography, monogram patterns and product-focused imagery guide coherent applications across digital and printed materials."],["El monograma GM establecido, la paleta de azul noche, dorado y marfil y la tipografía con predominio de serif expresan el carácter premium y la confianza de la marca.","La composición modular, la iconografía sobria, los patrones del monograma y las imágenes de producto orientan aplicaciones coherentes en medios digitales e impresos."],["Il monogramma GM esistente, la palette blu notte, oro e avorio e la tipografia prevalentemente serif esprimono il carattere premium e l’affidabilità del brand.","Composizione modulare, iconografia essenziale, pattern del monogramma e immagini di prodotto guidano applicazioni coerenti sui media digitali e stampati."]],
   "gloow": [
     "GLOOW Agency",
     [
