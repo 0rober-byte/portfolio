@@ -27,7 +27,12 @@ for(const dir of ['assets','img','videos','projects/push-app/live']) fs.cpSync(d
 fs.copyFileSync('projects/push-app/demo.html',path.join(out,'projects/push-app/demo.html'));
 const works = [2,4,3,0,1,5,6,7,8].map(i=>projects[i]);
 const href = p=>'/projects/'+p.slug+'/';
-const card = (p,i)=>`<a class="card" href="${href(p)}" style="--i:${i}"><h3>${p.title}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div><div class="art"><img src="${p.cover}" ${i>1?'loading="lazy"':''} alt="${esc(p.title)}"><span aria-hidden="true">↗</span></div></a>`;
+function card(p,i) {
+  const project = read('projects/'+p.slug+'/index.html');
+  const intro = project.match(/<p class="lead"[^>]*>[^<]+<\/p>/)?.[0];
+  if (!intro) throw Error('Missing project introduction: '+p.slug);
+  return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art"><img src="${p.cover}" ${i>1?'loading="lazy"':''} alt=""><span aria-hidden="true">↗</span></div></a>`;
+}
 const layouts = [['two','2 columns','2 columnas','2 colonne'],['three','3 columns','3 columnas','3 colonne'],['list','List','Lista','Elenco'],['fan','Fan','Abanico','Ventaglio']];
 page('','Robertino Marrazzo | Senior Graphic Designer',`<main id="content"><section class="splash"><img class="brandmark" src="/assets/logos/Rob_negro.svg" alt="RobGD"><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><details class="layouts"><summary>${local('View','Vista','Vista')} ⌄</summary><div>${layouts.map(([id,...label])=>`<button data-layout="${id}" aria-pressed="${id==='two'}">${local(...label)}</button>`).join('')}</div></details></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`);
 const xp = read('site/experience.html').replaceAll('data-proof-', 'data-');
@@ -42,8 +47,23 @@ const groups = [
 const assets = fs.readdirSync('img').filter(f=>/\.(jpg|png)$/i.test(f));
 const items = groups.flatMap(([key,...label])=>assets.filter(f=>f.includes(key)).map(f=>({url:'/img/'+f,label})));
 for(const f of fs.readdirSync('videos').filter(f=>f.endsWith('.mp4'))) items.push({url:'/videos/'+f,label:[f.replace(/^(Reel_|Video_)/,'').replace('.mp4','').toUpperCase()]});
-const archiveTiles=items.map(({url,label},i)=>`<button class="tile" data-source="${url}" aria-label="${esc(label[0])} ${i+1}">${url.endsWith('mp4')?`<span class="reel">▷</span><strong>${esc(label[0])}</strong>`:`<img src="${url}" alt="" loading="lazy">`}</button>`).join('');
-page('play','RobGD | Visual archive',`<main id="content"><div class="field"><div class="orbit">${works.map((p,i)=>`<a href="${href(p)}" style="--pos:${i}" aria-label="${p.title}"><img src="${p.cover}" alt=""><span>${p.title}</span></a>`).join('')}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`);
+const archiveTiles=items.map(({url,label},i)=>{
+  const name = l => esc((label[l] || label[0])+' '+(i+1));
+  const media = url.endsWith('mp4') ? `<span class="reel">▷</span><strong>${esc(label[0])}</strong>` : `<img src="${url}" alt="" loading="lazy">`;
+  return `<button class="tile" data-source="${url}" aria-label="${name(0)}" data-label-en="${name(0)}" data-label-es="${name(1)}" data-label-it="${name(2)}">${media}</button>`;
+}).join('');
+const stills = items.filter(item=>!item.url.endsWith('.mp4'));
+let workIndex = 0, stillIndex = 0;
+const fieldItems = Array.from({length:25}, (_,i) => {
+  if(i % 3 === 0) {
+    const p = works[workIndex++];
+    return `<a href="${href(p)}" aria-label="${esc(p.title)}"><img src="${p.cover}" alt=""><span>${esc(p.title)}</span></a>`;
+  }
+  const item = stills[Math.floor(stillIndex++ * stills.length / 16)];
+  const label = item.label.map(s=>s+' '+(items.indexOf(item)+1));
+  return `<button type="button" data-archive-item="${esc(item.url)}"><img src="${esc(item.url)}" alt="">${local(...label)}</button>`;
+}).join('');
+page('play','RobGD | Visual archive',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`);
 for(const [i,p] of works.entries()){
   const source = read('projects/'+p.slug+'/index.html');
   const start = source.indexOf('<section class="intro">'), end = source.indexOf('<div class="project-nav">',start);
