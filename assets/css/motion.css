@@ -4,8 +4,8 @@
   --motion-fast: 220ms;
   --motion-enter: 620ms;
   --motion-image: 620ms;
-  --brand-cursor: url('/assets/logos/r-cursor.svg') 4 3, auto;
-  --brand-cursor-link: url('/assets/logos/r-cursor-link.svg') 4 3, pointer;
+  --brand-cursor: url('/assets/cursors/green-arrow.svg') 3 2, auto;
+  --brand-cursor-link: url('/assets/cursors/green-pointer.svg') 10 2, pointer;
 }
 
 /* Native SVG cursors have no trailing animation and never intercept a click. */
