@@ -242,6 +242,7 @@
 (() => {
  'use strict';
  const kits={
+  "sin-querer-queriendo": ["Sin Querer Queriendo",["Expressive lettering, signature orange, pastel accents and friendly pictograms establish a warm, recognizable identity for babies, children and families.","Modular layouts, clear hierarchy and graphic motifs create a flexible system for signage, displays and commercial communication."],["El lettering expresivo, el naranja institucional, los acentos pastel y los pictogramas amigables establecen una identidad cálida y reconocible para bebés, niños y familias.","La composición modular, la jerarquía clara y los recursos gráficos crean un sistema flexible para señalética, exhibición y comunicación comercial."],["Il lettering espressivo, l’arancione istituzionale, gli accenti pastello e i pittogrammi amichevoli definiscono un’identità calda e riconoscibile per neonati, bambini e famiglie.","Composizioni modulari, gerarchia chiara e risorse grafiche creano un sistema flessibile per segnaletica, esposizione e comunicazione commerciale."]],
   "gallardo-montali": ["Gallardo Montali",["The established GM monogram, navy, gold and ivory palette and serif-led typography express the brand’s premium character and sense of trust.","Modular composition, restrained iconography, monogram patterns and product-focused imagery guide coherent applications across digital and printed materials."],["El monograma GM establecido, la paleta de azul noche, dorado y marfil y la tipografía con predominio de serif expresan el carácter premium y la confianza de la marca.","La composición modular, la iconografía sobria, los patrones del monograma y las imágenes de producto orientan aplicaciones coherentes en medios digitales e impresos."],["Il monogramma GM esistente, la palette blu notte, oro e avorio e la tipografia prevalentemente serif esprimono il carattere premium e l’affidabilità del brand.","Composizione modulare, iconografia essenziale, pattern del monogramma e immagini di prodotto guidano applicazioni coerenti sui media digitali e stampati."]],
   "gloow": [
     "GLOOW Agency",
@@ -388,6 +389,7 @@
    const anchor=gallery===modalGallery?gallery:gallery.closest('section');
    if(!anchor)return;
    let section=anchor.nextElementSibling;
+   if(!section?.classList.contains('brand-kit'))section=anchor.previousElementSibling;
    if(!section?.classList.contains('brand-kit'))section=null;
    const entry=kits[slug];
    if(!entry){section?.remove();return;}
@@ -400,6 +402,7 @@
      section.innerHTML='<h2 id="'+id+'"></h2><div class="brand-kit-grid">'+Array.from({length:2},()=>'<figure><a target="_blank" rel="noopener"><img loading="lazy" decoding="async"></a><figcaption><h3></h3><p></p></figcaption></figure>').join('')+'</div>';
      anchor.after(section);
    }
+   if(slug==='sin-querer-queriendo'){if(anchor.previousElementSibling!==section)anchor.before(section);}else if(anchor.nextElementSibling!==section)anchor.after(section);
    section.querySelector('h2').textContent=label[0];
    section.querySelectorAll('figure').forEach((figure,i)=>{
      const url='/assets/images/brand-kit/'+slug+'/0'+(i+1)+'.webp';
@@ -533,3 +536,6 @@
  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  if(modalTitle)observer.observe(modalTitle,{childList:true,subtree:true,characterData:true});
 })();
+
+/* SQ retail boards remain readable, at their native aspect ratio. */
+(()=>{const s=document.createElement('style');s.textContent=`.case-modal .case-gallery.sq-gallery,#case-content .gallery.sq-gallery{grid-template-columns:minmax(0,1fr)!important;gap:clamp(28px,4vw,48px)!important;align-items:start}.sq-gallery .case-gallery-cell,.sq-gallery figure,.sq-gallery .media,.sq-gallery .case-gallery-item{margin:0;min-width:0;background:transparent!important;aspect-ratio:auto!important;box-shadow:none!important;border:0!important}.sq-gallery img{width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:8px}.sq-gallery .case-gallery-caption,.sq-gallery figcaption h3{font-family:inherit!important;font-size:clamp(19px,2vw,26px)!important;font-weight:750!important;line-height:1.25!important;letter-spacing:-.03em!important;margin:18px 0 8px!important;color:inherit!important;text-transform:none!important}.sq-gallery .sq-caption-copy,.sq-gallery figcaption p{font-family:inherit!important;font-size:clamp(14px,1.3vw,17px)!important;line-height:1.65!important;color:var(--muted,#707070);margin:0!important;text-transform:none!important;letter-spacing:normal!important}html[data-theme="dark"] .sq-gallery .sq-caption-copy,html[data-theme="dark"] .sq-gallery figcaption p{color:#aeb4b5}`;document.head.append(s)})();
