@@ -388,11 +388,15 @@
    if(!gallery)return;
    const anchor=gallery===modalGallery?gallery:gallery.closest('section');
    if(!anchor)return;
-   let section=anchor.nextElementSibling;
-   if(!section?.classList.contains('brand-kit'))section=anchor.previousElementSibling;
-   if(!section?.classList.contains('brand-kit'))section=null;
+   // Locate the single shared kit even when another case inserts a heading between it and the gallery.
+   const candidates=[...anchor.parentElement.children].filter(el=>el.classList.contains('brand-kit'));
    const entry=kits[slug];
-   if(!entry){section?.remove();return;}
+   if(!entry){candidates.forEach(el=>el.remove());return;}
+   let section=candidates.find(el=>el===anchor.previousElementSibling||el===anchor.nextElementSibling)||candidates[0]||null;
+   candidates.filter(el=>el!==section).forEach(el=>el.remove());
+   if(gallery===modalGallery&&slug==='sin-querer-queriendo'){
+     [...anchor.parentElement.children].filter(el=>el.classList.contains('push-brand-heading')).forEach(el=>el.remove());
+   }
    const lang=labels[document.documentElement.lang]?document.documentElement.lang:'en';
    const label=labels[lang],copy=entry[{en:1,es:2,it:3}[lang]];
    if(!section){
@@ -507,8 +511,11 @@
    g.classList.toggle('push-brand-grid',active);
    let heading=isModal?g.previousElementSibling:g.closest('section')?.querySelector('.section-head');
    if(isModal){
-     if(!heading?.classList.contains('push-brand-heading'))heading=null;
-     if(!active){heading?.remove();return;}
+     const headings=[...g.parentElement.children].filter(el=>el.classList.contains('push-brand-heading'));
+     if(!active){headings.forEach(el=>el.remove());return;}
+     heading=headings.find(el=>el===g.previousElementSibling)||headings[0]||null;
+     headings.filter(el=>el!==heading).forEach(el=>el.remove());
+     if(heading&&heading!==g.previousElementSibling)g.before(heading);
      if(!heading){heading=document.createElement('h2');heading.className='push-brand-heading';g.before(heading);}
      heading.textContent=labels[lang][0];
    }else if(active&&heading){
