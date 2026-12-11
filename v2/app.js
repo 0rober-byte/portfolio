@@ -5,11 +5,13 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const header = $('.site-header'), hero=$('.hero-mosaic'), contact=$('#contact');
   let motionPaused=reduce.matches;
+  const wheelSection=$('.word-wheel');
 
   // Native scrolling and real links keep browser history and deep links reliable.
   function headerState() {
     const atHero=!!hero && hero.getBoundingClientRect().bottom>75;
-    const dark=!!contact && contact.getBoundingClientRect().top<55;
+    const band=wheelSection?.getBoundingClientRect();
+    const dark=!!((contact && contact.getBoundingClientRect().top<55) || (band && band.top<38 && band.bottom>38));
     header.classList.toggle('at-hero',atHero);
     header.classList.toggle('on-dark',dark);
   }
@@ -54,43 +56,101 @@
     if(y!==null){sessionStorage.removeItem('robgd-v2-language-scroll');addEventListener('load',()=>scrollTo({top:Number(y),behavior:'instant'}),{once:true});}
   } catch{}
 
-  // Reveals start only when the observer is available; no JS always shows all content.
-  if(!reduce.matches && 'IntersectionObserver' in window){
-    document.body.classList.add('motion-ready');
-    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('pending');observer.unobserve(entry.target);}}),{threshold:0,rootMargin:'0px 0px -8% 0px'});
-    $$('.page-head,.project-intro,.case-hero,.case-process .eyebrow,.case-process-grid article,.project-navigation,.contact-title,.contact-grid,.footer-nav,.brand-list,.accordion-item').forEach(el=>el.classList.add('reveal'));
-    $$('.reveal').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight*.92)el.classList.add('pending');observer.observe(el);});
+  // Arm each piece of copy below the viewport. Only reset it after it leaves
+  // through the bottom, so reading back up never blanks the previous section.
+  const motionButton=$('.motion-toggle');
+  const wheel=$('.wheel-track'), mask=$('.wheel-mask');
+  const booth=$('.portrait-booth');
+  const canObserve='IntersectionObserver' in window;
+  let reveals, wheelStep, wheelTimer, wheelVisible=!canObserve, boothVisible=!canObserve;
+  $$('.page-head,.project-intro,.case-hero,.case-process .eyebrow,.case-process-grid article,.project-navigation,.contact-title,.contact-grid,.footer-nav,.brand-list,.accordion-item,.studio-body p,.world p,.principles article>*,.contact .eyebrow,.process-intro>p,.process-page .big').forEach(el=>el.classList.add('reveal'));
+  $$('.studio-body,.world,.principles article').forEach(el=>el.classList.remove('reveal'));
+  const targets=$$('.reveal');
+  function armReveals(){
+    reveals?.disconnect();
+    document.body.classList.toggle('motion-ready',!motionPaused && canObserve);
+    if(motionPaused || !canObserve){
+      targets.forEach(el=>el.classList.remove('pending'));
+      return;
+    }
+    reveals=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        const el=entry.target;
+        if(entry.isIntersecting || entry.boundingClientRect.top<0)el.classList.remove('pending');
+        else if(entry.boundingClientRect.top>=(entry.rootBounds?.bottom ?? innerHeight*.91))el.classList.add('pending');
+      }
+    },{rootMargin:'0px 0px -'+Math.round(innerHeight*.09)+'px 0px'});
+    const positions=targets.map(el=>el.getBoundingClientRect().top);
+    targets.forEach((el,i)=>{
+      el.classList.toggle('pending',positions[i]>=innerHeight*.91);
+      reveals.observe(el);
+    });
   }
 
-  const motionButton=$('.motion-toggle');
-  function setMotion(paused){motionPaused=paused;document.documentElement.classList.toggle('motion-paused',paused);hero?.classList.toggle('motion-paused',paused);if(motionButton){motionButton.setAttribute('aria-pressed',String(paused));motionButton.setAttribute('aria-label',paused?motionButton.dataset.play:motionButton.dataset.pause);}}
+  // Move by exactly one CSS line. Recycling the first row avoids rounding
+  // errors at breakpoints and doesn't depend on a transitionend event.
+  function queueWheel(delay=420){
+    clearTimeout(wheelTimer);
+    if(!wheel || wheelStep || !wheelVisible || motionPaused || document.hidden)return;
+    wheelTimer=setTimeout(()=>{
+      if(!wheelVisible || motionPaused || document.hidden)return;
+      const rows=wheel.children;
+      rows[2].classList.remove('active');
+      rows[3].classList.add('active');
+      wheelStep=wheel.animate([
+        {transform:'translateY(0)'},{transform:'translateY(calc(-1 * var(--wheel-line)))'}
+      ],{duration:540,easing:'cubic-bezier(.65,0,.25,1)'});
+      wheelStep.onfinish=()=>{
+        wheelStep=null;
+        wheel.append(wheel.firstElementChild);
+        queueWheel(1050);
+      };
+    },delay);
+  }
+  function printPortrait(){
+    if(!booth || motionPaused)return;
+    booth.classList.remove('printing');
+    void booth.offsetWidth;
+    booth.classList.add('printing');
+  }
+  booth?.addEventListener('click',printPortrait);
+  if(canObserve){
+    if(hero)new IntersectionObserver(([entry])=>hero.classList.toggle('offscreen',!entry.isIntersecting)).observe(hero);
+    if(mask)new IntersectionObserver(entries=>{
+      wheelVisible=entries.at(-1).isIntersecting;
+      queueWheel();
+    }).observe(mask);
+    if(booth)new IntersectionObserver(entries=>{
+      const entry=entries.at(-1);
+      if(!entry.isIntersecting){
+        boothVisible=false;
+        booth.classList.remove('printing');
+      }else if(!boothVisible && entry.intersectionRatio>=.24){
+        boothVisible=true;
+        printPortrait();
+      }
+    },{threshold:[0,.24]}).observe(booth);
+  }
+  document.addEventListener('visibilitychange',()=>queueWheel());
+  function setMotion(paused){
+    motionPaused=paused;
+    document.documentElement.classList.toggle('motion-paused',paused);
+    hero?.classList.toggle('motion-paused',paused);
+    if(motionButton){
+      motionButton.setAttribute('aria-pressed',String(paused));
+      motionButton.setAttribute('aria-label',paused?motionButton.dataset.play:motionButton.dataset.pause);
+    }
+    armReveals();
+    queueWheel();
+    if(paused)booth?.classList.remove('printing');
+    else if(boothVisible)printPortrait();
+  }
   setMotion(motionPaused);
   motionButton?.addEventListener('click',()=>setMotion(!motionPaused));
   reduce.addEventListener('change',()=>{
     setMotion(reduce.matches);
-    if(reduce.matches){$$('.pending').forEach(el=>el.classList.remove('pending'));menuAnimation?.finish();}
+    if(reduce.matches)menuAnimation?.finish();
   });
-  if(hero&&'IntersectionObserver'in window)new IntersectionObserver(entries=>hero.classList.toggle('offscreen',!entries[0].isIntersecting)).observe(hero);
-
-  const wheel=$('.wheel-track');
-  let wheelVisible=false,wheelIndex=0;
-  if(wheel){
-    const rows=[...wheel.children],cycle=rows.length/3;
-    const paint=()=>{wheel.style.transform=`translateY(${-wheelIndex*rows[0].getBoundingClientRect().height}px)`;rows.forEach((row,i)=>row.classList.toggle('active',i===wheelIndex+2));};
-    if('IntersectionObserver'in window)new IntersectionObserver(entries=>{wheelVisible=entries[0].isIntersecting;}).observe(wheel);
-    else wheelVisible=true;
-    wheel.addEventListener('transitionend',event=>{
-      if(event.propertyName!=='transform'||wheelIndex<cycle)return;
-      wheelIndex=0;wheel.style.transition='none';paint();
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{wheel.style.transition='';}));
-    });
-    reduce.addEventListener('change',()=>{if(reduce.matches){wheelIndex%=cycle;wheel.style.transition='none';paint();requestAnimationFrame(()=>wheel.style.transition='');}});
-    addEventListener('resize',()=>{wheel.style.transition='none';paint();requestAnimationFrame(()=>wheel.style.transition='');});
-    setInterval(()=>{
-      if(!wheelVisible||motionPaused||document.hidden||wheelIndex>=cycle)return;
-      wheelIndex++;paint();
-    },2300);
-  }
 
   // Flipbook previews use only the user's own project images, never autoplay audio.
   if(matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce.matches){
@@ -103,10 +163,65 @@
     });
   }
 
-  const booth=$('.portrait-booth');
-  function printPortrait(){if(reduce.matches||!booth)return;booth.classList.remove('printing');requestAnimationFrame(()=>requestAnimationFrame(()=>booth.classList.add('printing')));}
-  booth?.addEventListener('click',printPortrait);
-  if(booth&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)printPortrait();else booth.classList.remove('printing');},{threshold:.18});observer.observe(booth);}
+  // A single floating layer sits outside the transforming accordion rows.
+  // The original images stay inside the open disclosure on touch screens.
+  const services=$('.services');
+  if(services){
+    const peek=document.createElement('div');
+    peek.className='service-peek';
+    peek.setAttribute('aria-hidden','true');
+    document.body.append(peek);
+    const wide=matchMedia('(min-width: 761px) and (any-hover: hover)');
+    let current=null, frame=0, x=0, y=0;
+    function hide(){
+      current=null;
+      peek.classList.remove('visible');
+      cancelAnimationFrame(frame);
+      frame=0;
+    }
+    function position(){
+      frame=0;
+      const w=peek.offsetWidth,h=peek.offsetHeight;
+      const left=x+w+58<innerWidth ? x+40 : x-w-40;
+      const top=Math.max(16,Math.min(innerHeight-h-16,y-h/2));
+      peek.style.transform='translate3d('+Math.round(Math.max(16,left))+'px,'+Math.round(top)+'px,0)';
+    }
+    function show(row,event){
+      if(!wide.matches || event.pointerType==='touch')return;
+      if(event.type==='focus'){
+        if(!row.matches(':focus-visible'))return;
+        const rect=row.getBoundingClientRect();
+        x=rect.right-peek.offsetWidth-100;
+        y=rect.top+rect.height/2;
+      }else{
+        x=event.clientX;
+        y=event.clientY;
+      }
+      if(row!==current){
+        current=row;
+        const photo=$('.service-example',row.parentElement).cloneNode();
+        photo.loading='eager';
+        peek.replaceChildren(photo);
+        position();
+        peek.classList.add('visible');
+      }else if(!frame)frame=requestAnimationFrame(position);
+    }
+    const warm=()=>$$('.service-example',services).forEach(img=>img.loading='eager');
+    if(canObserve){
+      const near=new IntersectionObserver(entries=>{
+        if(entries.some(entry=>entry.isIntersecting)){warm();near.disconnect();}
+      },{rootMargin:'500px'});
+      near.observe(services);
+    }else warm();
+    $$('summary',services).forEach(row=>{
+      for(const type of ['pointerenter','pointermove','focus'])row.addEventListener(type,event=>show(row,event));
+      for(const type of ['pointerleave','pointercancel','blur','click'])row.addEventListener(type,hide);
+    });
+    addEventListener('keydown',event=>{if(event.key==='Escape')hide();});
+    addEventListener('resize',hide);
+    addEventListener('blur',hide);
+    addEventListener('scroll',()=>{if(current && !current.matches(':hover,:focus-visible'))hide();},{passive:true});
+  }
 
   // Animate height both ways while retaining native details/summary keyboard semantics.
   const detailAnimations=new Map();

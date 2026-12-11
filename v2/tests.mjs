@@ -33,3 +33,23 @@ test('contact and brand links use the original assets and correct destinations',
 });
 
 test('client script parses in the JavaScript runtime',()=>{new vm.Script(fs.readFileSync(path.join(root,'v2/app.js'),'utf8'));});
+
+test('motion and service samples are available in all home page languages',()=>{
+  for(const lang of ['','en/','it/']){
+    const h=fs.readFileSync(path.join(out,lang,'index.html'),'utf8');
+    const track=h.match(/class="wheel-track">(.+?)<\/div>/)[1];
+    const rows=[...track.matchAll(/<span[^>]*>(.*?)<\/span>/g)];
+    assert.equal(rows.length,6);
+    assert.equal(new Set(rows.map(m=>m[1])).size,6);
+    assert.match(rows[2][0],/class="active"/);
+    const images=[...h.matchAll(/class="service-example" src="([^"]+)"/g)];
+    assert.equal(images.length,4);
+    assert.equal(new Set(images.map(m=>m[1])).size,4);
+    assert.match(h,/class="portrait-strip"/);
+    assert.match(h,/class="footer-logo"[^>]+><img [^>]+Rob_blanco.svg/);
+  }
+});
+test('single element lookups are never treated as lists',()=>{
+  const script=fs.readFileSync(path.join(out,'v2/app.js'),'utf8');
+  assert.doesNotMatch(script,/(?<!\$)\$\([^()\n]+\)\.(?:forEach|filter|map)\(/);
+});
