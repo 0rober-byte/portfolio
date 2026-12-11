@@ -46,10 +46,30 @@ test('motion and service samples are available in all home page languages',()=>{
     assert.equal(images.length,4);
     assert.equal(new Set(images.map(m=>m[1])).size,4);
     assert.match(h,/class="portrait-strip"/);
-    assert.match(h,/class="footer-logo"[^>]+><img [^>]+Rob_blanco.svg/);
   }
 });
 test('single element lookups are never treated as lists',()=>{
   const script=fs.readFileSync(path.join(out,'v2/app.js'),'utf8');
   assert.doesNotMatch(script,/(?<!\$)\$\([^()\n]+\)\.(?:forEach|filter|map)\(/);
+});
+
+test('all pages keep header branding but omit the footer mark',()=>{
+  for(const file of htmlFiles){
+    const h=fs.readFileSync(file,'utf8');
+    assert.match(h,/class="mini-logo"/);
+    assert.doesNotMatch(h,/class="footer-logo"/);
+    assert.doesNotMatch(h.split('class="footer-nav"').at(-1),/Rob_blanco\.svg/);
+  }
+});
+test('all project names reveal independently on home and archive pages',()=>{
+  for(const lang of ['','en/','it/'])for(const route of ['','work/']){
+    const h=fs.readFileSync(path.join(out,lang,route,'index.html'),'utf8');
+    const names=[...h.matchAll(/class="project-meta"><h3 class="reveal">([^<]+)<\/h3>/g)];
+    assert.equal(new Set(names.map(m=>m[1])).size,projects.length);
+  }
+});
+test('the pointer uses the backdrop and no legacy R cursors',()=>{
+  const css=fs.readFileSync(path.join(out,'v2/style.css'),'utf8');
+  assert.match(css,/mix-blend-mode:difference/);
+  assert.doesNotMatch(css,/r-cursor|footer-logo/);
 });

@@ -36,6 +36,53 @@
   menu.addEventListener('cancel',event=>{event.preventDefault();closeMenu();});
   menu.addEventListener('close',()=>{opener.setAttribute('aria-expanded','false');opener.focus({preventScroll:true});});
   $$('.menu-links a').forEach(a=>a.addEventListener('click',()=>menu.close()));
+  // Only replace the system pointer after an actual mouse event.
+  // Keep the text caret, media controls, touch and high contrast mode native.
+  const finePointer=matchMedia('(any-hover:hover) and (any-pointer:fine) and (forced-colors:none)');
+  if(CSS.supports('mix-blend-mode','difference')){
+    const root=document.documentElement;
+    const dot=document.createElement('span');
+    dot.className='pointer-dot';
+    dot.setAttribute('aria-hidden','true');
+    document.body.append(dot);
+    let releaseTimer, pressedAt=0;
+    function hidePointer(){
+      clearTimeout(releaseTimer);
+      dot.classList.remove('pressed');
+      root.classList.remove('has-dot');
+    }
+    function placePointer(event){
+      if(event.pointerType!=='mouse' || !finePointer.matches ||
+         event.target.closest('input,textarea,select,video,audio,iframe,[contenteditable=true],:disabled')){
+        hidePointer();
+        return;
+      }
+      dot.style.transform='translate3d('+event.clientX+'px,'+event.clientY+'px,0)';
+      root.classList.add('has-dot');
+    }
+    document.addEventListener('pointerover',placePointer,true);
+    document.addEventListener('pointermove',placePointer,true);
+    document.addEventListener('pointerdown',event=>{
+      placePointer(event);
+      if(event.button!==0 || !root.classList.contains('has-dot'))return;
+      clearTimeout(releaseTimer);
+      pressedAt=performance.now();
+      dot.classList.add('pressed');
+    },true);
+    document.addEventListener('pointerup',()=>{
+      if(!dot.classList.contains('pressed'))return;
+      releaseTimer=setTimeout(()=>dot.classList.remove('pressed'),Math.max(0,160-(performance.now()-pressedAt)));
+    },true);
+    document.addEventListener('pointerout',event=>{if(!event.relatedTarget)hidePointer();});
+    document.addEventListener('pointercancel',hidePointer);
+    document.addEventListener('visibilitychange',hidePointer);
+    window.addEventListener('blur',hidePointer);
+    window.addEventListener('pagehide',hidePointer);
+    finePointer.addEventListener('change',hidePointer);
+    // A modal dialog is painted above the document, regardless of z-index.
+    opener.addEventListener('click',()=>menu.append(dot));
+    menu.addEventListener('close',()=>document.body.append(dot));
+  }
   function updateTheme(theme) {
     document.documentElement.dataset.theme=theme;
     $$('[data-theme]').filter(x=>x.tagName==='BUTTON').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===theme)));

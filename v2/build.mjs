@@ -66,7 +66,6 @@ function footer(t) {
         <div class="contact-info"><p>${t.contactBody}</p><div class="contact-links"><a href="mailto:romadgcv@gmail.com">romadgcv@gmail.com ${arrow('diagonal')}</a><a href="https://wa.me/393513848087" target="_blank" rel="noopener">WhatsApp ${arrow('diagonal')}</a><a href="https://www.instagram.com/robgd_" target="_blank" rel="noopener">Instagram ${arrow('diagonal')}</a></div><p class="mono location">${t.location}</p><div class="social-links">${[['LinkedIn','https://www.linkedin.com/in/robertinomarrazzo/'],['Behance','https://www.behance.net/robertinomarrazzo']].map(([n,u])=>pill(u,n+' '+arrow('diagonal'))).join('')}</div></div>
       </div>
       <nav class="footer-nav" aria-label="${t.nav[4]}">${[[t.nav[0],href(t.code,'work/'),'08 '+t.nav[0]],[t.nav[1],href(t.code)+'#about','ARGENTINA · ITALIA'],[t.nav[2],href(t.code)+'#services','BRANDING · DIGITAL · EDITORIAL']].map(([n,u,s])=>`<a href="${u}"><span>${n}</span><small class="mono">${s}</small></a>`).join('')}</nav>
-      <a class="footer-logo" href="${base(t.code)}" aria-label="RobGD — ${t.backHome}">${logo(true)}</a>
       <footer class="mono"><span>© ${date} Robertino Marrazzo. ${t.rights}</span><span>${t.tagline}</span><a href="#top">↑ ${t.top}</a></footer>
     </div>
   </section>`;
@@ -76,7 +75,7 @@ function card(p,t) {
   const cp=caseCopy(p,t.code), cat=cp[0].split(' / ').slice(0,2).join(' · ');
   return `<a class="project-card reveal" href="${href(t.code,`projects/${p.slug}/`)}" data-shots='${e(JSON.stringify(p.shots.map(asset)))}'>
     <div class="thumb"><img src="${asset(p.cover)}" alt="${e(p.title)}" width="800" height="1000" loading="lazy" decoding="async"><span class="shot-counter mono" aria-hidden="true">1/${p.shots.length}</span><span class="open-project mono">${t.view} ${arrow()}</span></div>
-    <div class="project-meta"><h3>${e(p.title)}</h3><span class="mono">${e(cat)}</span></div><div class="project-meta secondary mono"><span>${e(cp[0].split(' / ').slice(2).join(' · ') || ({es:'Comunicación visual',en:'Visual communication',it:'Comunicazione visiva'}[t.code]))}</span><span>${p.year}</span></div>
+    <div class="project-meta"><h3 class="reveal">${e(p.title)}</h3><span class="mono">${e(cat)}</span></div><div class="project-meta secondary mono"><span>${e(cp[0].split(' / ').slice(2).join(' · ') || ({es:'Comunicación visual',en:'Visual communication',it:'Comunicazione visiva'}[t.code]))}</span><span>${p.year}</span></div>
   </a>`;
 }
 
@@ -138,7 +137,7 @@ function processPage(t) {
 function page(t,route,body,p=null,home=false) {
   const title=p?`${p.title} — RobGD`:route==='work/'?`${t.all} — RobGD`:route==='process/'?`${t.processCta} — RobGD`:t.title;
   const description=p?caseCopy(p,t.code)[2]:t.description;
-  return `<!doctype html><html lang="${t.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow"><meta name="description" content="${e(description)}"><title>${e(title)}</title><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:site_name" content="RobGD — Robertino Marrazzo"><meta property="og:image" content="${asset(p?p.cover:'assets/images/covers/gloow.webp')}"><link rel="icon" href="/assets/logos/Rob_negro.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/v2/style.css?v=20261211d">${Object.values(locales).map(l=>`<link rel="alternate" hreflang="${l.code}" href="${href(l.code,route)}">`).join('')}<script>try{document.documentElement.dataset.theme=localStorage.getItem('robgd-v2-theme')||'light'}catch(e){}</script><script src="/v2/app.js?v=20261211d" defer></script></head><body class="${home?'home-page':'inner-page'}" id="top">${header(t,route,home)}${body}${footer(t)}</body></html>`;
+  return `<!doctype html><html lang="${t.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow"><meta name="description" content="${e(description)}"><title>${e(title)}</title><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:site_name" content="RobGD — Robertino Marrazzo"><meta property="og:image" content="${asset(p?p.cover:'assets/images/covers/gloow.webp')}"><link rel="icon" href="/assets/logos/Rob_negro.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/v2/style.css?v=20261211e">${Object.values(locales).map(l=>`<link rel="alternate" hreflang="${l.code}" href="${href(l.code,route)}">`).join('')}<script>try{document.documentElement.dataset.theme=localStorage.getItem('robgd-v2-theme')||'light'}catch(e){}</script><script src="/v2/app.js?v=20261211e" defer></script></head><body class="${home?'home-page':'inner-page'}" id="top">${header(t,route,home)}${body}${footer(t)}</body></html>`;
 }
 
 export function build() {
@@ -146,14 +145,6 @@ export function build() {
   for (const dir of ['assets','img','videos']) if(fs.existsSync(path.join(root,dir))) fs.cpSync(path.join(root,dir),path.join(out,dir),{recursive:true});
   fs.mkdirSync(path.join(out,'v2'),{recursive:true});
   for (const name of ['style.css','app.js']) fs.copyFileSync(path.join(here,name),path.join(out,'v2',name));
-  // Extract the original R and its green shape without redrawing either path.
-  const logoSource=fs.readFileSync(path.join(root,'assets/logos/Rob_negro.svg'),'utf8');
-  const groups=[...logoSource.matchAll(/<g transform="matrix\([^>]+>\s*<path[^>]+\/>\s*<\/g>/g)];
-  if(groups.length!==6)throw new Error('Unexpected official logo geometry');
-  const mark=groups.slice(-2).map(match=>match[0]).join('\n');
-  for(const [name,bg] of [['r-cursor.svg','#ffffff'],['r-cursor-link.svg','#eee2ff']]){
-    fs.writeFileSync(path.join(out,'v2',name),`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${bg}" fill-opacity=".96"/><g transform="translate(4 3) scale(.18) translate(-210.925 -391.062713)">${mark}</g></svg>`);
-  }
   let pages=0;
   const write=(url,data)=>{const file=path.join(out,url,'index.html');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,data);pages++;};
   for(const t of Object.values(locales)) {
