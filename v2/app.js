@@ -98,9 +98,10 @@
       rows[2].classList.remove('active');
       rows[3].classList.add('active');
       wheelStep=wheel.animate([
-        {transform:'translateY(0)'},{transform:'translateY(calc(-1 * var(--wheel-line)))'}
-      ],{duration:540,easing:'cubic-bezier(.65,0,.25,1)'});
+        {transform:'translateY(0)'},{transform:'translateY(-'+rows[0].getBoundingClientRect().height+'px)'}
+      ],{duration:540,fill:'forwards',easing:'cubic-bezier(.65,0,.25,1)'});
       wheelStep.onfinish=()=>{
+        wheelStep.cancel();
         wheelStep=null;
         wheel.append(wheel.firstElementChild);
         queueWheel(1050);
