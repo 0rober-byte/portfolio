@@ -4,6 +4,22 @@ en:{work:'Work',about:'About',navServices:'Services',top:'Back to top',projects:
 es:{work:'Proyectos',about:'Sobre mí',navServices:'Servicios',top:'Volver arriba',projects:'Proyectos',home:'Inicio',viewWork:'Todos los proyectos',back:'Volver a proyectos',contact:'Hablemos',client:'Cliente',year:'Año',services:'Servicios',selected:'Trabajo seleccionado',selectedSub:'Aplicaciones de diseño',previous:'Proyecto anterior',next:'Proyecto siguiente',need:'¿Querés saber más?',contactMore:'Contactame',collab:'Creemos algo excelente.',email:'Email'},
 it:{work:'Progetti',about:'Chi sono',navServices:'Servizi',top:'Torna su',projects:'Progetti',home:'Home',viewWork:'Tutti i progetti',back:'Torna ai progetti',contact:'Parliamone',client:'Cliente',year:'Anno',services:'Servizi',selected:'Lavori selezionati',selectedSub:'Applicazioni di design',previous:'Progetto precedente',next:'Progetto successivo',need:'Vuoi saperne di più?',contactMore:'Contattami',collab:'Creiamo qualcosa di speciale.',email:'Email'}
 };
+// Keep standalone case navigation aligned with the curated home gallery.
+const curatedCases=[["sin-querer-queriendo","Sin Querer Queriendo"],["gloow","GLOOW"],["chana-resto","Chaná Restó"],["estudio-legal-sine","Estudio Legal Sine"],["push-app","Push App"],["gallardo-montali","Gallardo Montali"],["mi-cuenta","MI CUENTA"],["nicanor","Nicanor"],["red-mutual","Red Mutual"],["buenos-aires-vending","BAV"],["eurorepar","Eurorepar"],["ipi-institute","IPI Institute"],["control-vehicular","Control Vehicular"]];
+const currentCase=location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1];
+const currentIndex=curatedCases.findIndex(item=>item[0]===currentCase);
+if(currentIndex>=0){
+  for(const [role,step] of [["previous",-1],["next",1]]){
+    const label=document.querySelector('.project-nav [data-ui="'+role+'"]');
+    const link=label?.closest('a');
+    if(!link)continue;
+    const [slug,name]=curatedCases[(currentIndex+step+curatedCases.length)%curatedCases.length];
+    link.href='/projects/'+slug+'/';
+    const trailing=[...link.childNodes].filter(node=>node.nodeType===3&&node.textContent.trim().startsWith(':'));
+    if(trailing.length){const arrow=trailing[0].textContent.includes('→')?' →':'';trailing[0].textContent=': '+name+arrow;}
+    else label.after(document.createTextNode(': '+name+' '));
+  }
+}
 function apply(lang){lang=dictionaries[lang]?lang:'en';document.documentElement.lang=lang;try{localStorage.setItem('robGD-language',lang)}catch(e){}
 document.querySelectorAll('[data-es][data-it]').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=lang==='es'?el.dataset.es:lang==='it'?el.dataset.it:el.dataset.en});
 document.querySelectorAll('[data-ui]').forEach(el=>{let key=el.dataset.ui;if(dictionaries[lang][key])el.textContent=dictionaries[lang][key]});
