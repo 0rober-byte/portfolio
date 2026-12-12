@@ -141,13 +141,13 @@ for(const [n,lang] of languages.entries()){
       p.i===6?t('Prototype in Spanish with sample data. No real transactions.','Prototipo en español con datos de ejemplo y sin transacciones reales.','Prototipo in spagnolo con dati di esempio, senza transazioni reali.'):
       t('Interactive fitness prototype in Spanish.','Prototipo interactivo de fitness en español.','Prototipo interattivo di fitness in spagnolo.')
     return `<section class="demo ${large?'desktop':'mobile'}"><div><h2>${t('Try the prototype','Probá el prototipo','Prova il prototipo')}</h2><p>${note}</p><a target="_blank" rel="noopener" class="pill" href="${src}">${t('Open demo','Abrir demo','Apri demo')} ↗</a></div>
-    <iframe src="${src}" title="${p.title} — Demo" lang="es" loading="lazy" ${p.i===4?'':'sandbox="allow-forms allow-scripts"'} referrerpolicy="no-referrer"></iframe></section>`
+    <div class="frame"><iframe src="${src}" title="${p.title} — Demo" lang="es" loading="lazy" ${p.i===4?'':'sandbox="allow-forms allow-scripts"'} referrerpolicy="no-referrer"></iframe></div></section>`
   }
   function caseStudy(p){
     const {slug,i,process}=p, hero=p.video||p.image, next=projects[(i+1)%projects.length]
     const app=i in prototypes, video=hero.endsWith('.mp4')
     const intro=`<div class="case-title"><div><small>${p.title}</small><h1>${p.line}</h1></div></div>`
-    const lead=`<div class="hero ${app?'app-hero':''}">${video?`<video muted playsinline loop preload="none" data-loop="${asset(hero)}" poster="${asset(p.cover)}" controls aria-label="${p.title}"></video>`:image(hero,p.title,true)}</div>`
+    const lead=`<div class="hero ${i===4||i===6?'square':''} ${app?'app-hero':''}">${video?`<video muted playsinline loop preload="none" data-loop="${asset(hero)}" poster="${asset(p.cover)}" controls aria-label="${p.title}"></video>`:image(hero,p.title,true)}</div>`
     const context=`<section class="context"><div><p>${esc(p.description)}</p><a href="#process" class="pill">${labels[0]} ↓</a></div>
     <dl><dt>${t('Sector','Sector','Settore')}</dt><dd>${p.sector}</dd><dt>${c.meta[2]}</dt><dd>${esc(p.services)}</dd>
     ${p.year?`<dt>${c.meta[1]}</dt><dd>${p.year.replace('Present',t('Present','Actualidad','Presente'))}</dd>`:''}
@@ -167,7 +167,8 @@ for(const [n,lang] of languages.entries()){
     const communication=digital?group([figure('assets/images/digital-applications/'+slug+'.webp',i===5?t('Digital and print marketing','Marketing digital e impreso','Marketing digitale e stampa'):t('Digital brand applications','Aplicaciones digitales de marca','Applicazioni digitali del brand'),digital,true)]):''
     const art=p.gallery.map((src,k)=>figure(src,p.galleryLabels?.[lang][k]??((src.endsWith('mp4')?'Video':t('Campaign','Campaña','Campagna'))+' 0'+(k+1)),
       p.galleryDescriptions?.[lang][k]??(i===4?data.descriptions[lang][k][1]:''),p.gallery.length===3&&k===2))
-    const first=group(art.slice(0,2)),last=group(art.slice(2))
+    const layout=i===0?'retail':app?'boards':'stories'
+    const first=group(art.slice(0,2),layout),last=group(art.slice(2),layout)
     let body
     if(app) body=step(0)+demo(p)+step(1)+first+step(2)+last
     else if(i===0) body=step(0)+first+step(1)+boards+step(2)+last
@@ -183,4 +184,21 @@ for(const [n,lang] of languages.entries()){
 }
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urlList.map(url=>`<url><loc>${url}</loc></url>`).join('')+'</urlset>')
 write('robots.txt',process.env.VERCEL_ENV==='production'?'User-agent: *\nAllow: /\nSitemap: '+domain+'/sitemap.xml\n':'User-agent: *\nDisallow: /\n')
+// Prevent missing original media, demo routes, or broken internal links on deploy.
+const resources = new Set()
+for (const url of urlList) {
+  const html=fs.readFileSync(path.join(dir,new URL(url).pathname,'index.html'),'utf8')
+  if (/undefined|\[object Object\]/.test(html) || (html.match(/<h1/g)||[]).length!==1) throw Error(url)
+  for(const [,value] of html.matchAll(/(?:href|src|poster|data-loop|data-reel)="([^"]+)"/g)){
+    for(const entry of value.split('|')){
+      if(!entry.startsWith('/'))continue
+      const {pathname,hash}=new URL(entry,url)
+      const file=path.join(dir,pathname,pathname.endsWith('/')?'index.html':'')
+      if(!fs.existsSync(file))throw Error('Missing '+entry+' in '+url)
+      if(hash&&hash!=='#t=0.1'&&!fs.readFileSync(file,'utf8').includes('id="'+hash.slice(1)+'"'))throw Error('Missing anchor '+entry)
+      resources.add(file)
+    }
+  }
+}
+console.log(resources.size+' local destinations verified.')
 console.log(urlList.length+' pages generated.')

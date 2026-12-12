@@ -52,9 +52,9 @@ const reveal=new IntersectionObserver(entries=>{
     target.classList.remove('await')
     reveal.unobserve(target)
   }
-},{rootMargin:'0px 0px 80px'})
+},{rootMargin:'0px 0px 240px'})
 for(const el of $$('.step,.gallery figure,.context,.note,.services article,.statement,.row')){
-  if(el.getBoundingClientRect().top>innerHeight){
+  if(el.getBoundingClientRect().top>innerHeight*1.25){
     el.classList.add('enter','await')
     reveal.observe(el)
   }
@@ -122,6 +122,19 @@ if(dialog){
     dialog.showModal()
   }
   dialog.onclick=()=>dialog.close()
+}
+// Preserve the demo's design viewport even inside a narrow handset.
+for(const frame of $('.frame')){
+  const iframe=frame.querySelector('iframe')
+  const fit=()=>{
+    const factor=Math.min(1,frame.clientWidth/414)
+    if(!factor)return
+    iframe.style.width=Math.round(frame.clientWidth/factor)+'px'
+    iframe.style.height=Math.round(frame.clientHeight/factor)+'px'
+    iframe.style.transform='scale('+factor+')'
+  }
+  new ResizeObserver(fit).observe(frame)
+  fit()
 }
 const form=$('form')
 if(form)form.onsubmit=async e=>{
