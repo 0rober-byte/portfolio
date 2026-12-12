@@ -1,3 +1,4 @@
+@import url("/assets/css/portfolio-captions.css?v=20261212");
 /* Shared interaction rhythm: Home, modal case studies and direct project URLs. */
 :root {
   --motion-ease: cubic-bezier(.2,.75,.25,1);
