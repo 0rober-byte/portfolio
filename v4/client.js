@@ -124,7 +124,7 @@ if(dialog){
   dialog.onclick=()=>dialog.close()
 }
 // Preserve the demo's design viewport even inside a narrow handset.
-for(const frame of $('.frame')){
+for(const frame of document.querySelectorAll('.frame')){
   const iframe=frame.querySelector('iframe')
   const fit=()=>{
     const factor=Math.min(1,frame.clientWidth/414)
