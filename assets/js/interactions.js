@@ -7,7 +7,6 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const ease = 'cubic-bezier(.2,.72,.18,1)';
   const grid = document.querySelector('.cards');
-  const orbit = document.querySelector('.orbit');
 
   // Fade the current document without changing normal history or same-page anchors.
   let navigationTimer;
@@ -89,7 +88,7 @@
       '.work-tools', '.cards .card', '.archive .rule', '.tile', '.profile p', '.portrait',
       '.career-heading', '.career-item', '.services h2', '.services article', '.clients .eyebrow', '.client-row',
       '.contact-form', '.contact-details', '.cta h1', '.end-title', '.end-columns', '.legal',
-      '.case .eyebrow', '.case .cover-wrap', '.case .process-title', '.case .process-step',
+      '.case .case-facts', '.case .eyebrow', '.case .cover-wrap', '.case .process-title', '.case .process-step',
       '.case .section-head', '.case .gallery figure', '.case .brand-kit h2', '.case .brand-kit figure',
       '.case .digital-brand-applications h2', '.case .digital-app-label', '.case .digital-brand-applications figure',
       '.case .closing-inner', '.case .credits', '.case .next', '.case .push-phone-wrap'
@@ -102,7 +101,7 @@
     }
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => { if (entry.isIntersecting) show(entry.target); });
-    }, {rootMargin:'0px 0px -2% 0px'});
+    }, {rootMargin:'0px 0px -4% 0px'});
     function prepare() {
       if (reduce.matches) { [...pending].forEach(show); return; }
       for (const el of list(selectors)) {
@@ -148,16 +147,22 @@
         const d = modulo(index - position + cards.length / 2) - cards.length / 2;
         const distance = Math.abs(d);
         const angle = d * Math.PI * 2 / cards.length;
-        const x = Math.sin(angle) * width * .44;
-        const depth = 1 - Math.cos(angle);
-        const y = -depth * Math.min(90, width * .12);
-        const z = -depth * Math.min(330, width * .34);
-        card.style.setProperty('--pose', 'translate(-50%, -50%) translate3d(' + x + 'px,' + y + 'px,' + z + 'px) rotateY(' + (-Math.sin(angle) * 34) + 'deg) rotateZ(' + (Math.sin(angle) * 3) + 'deg)');
+        // Project a receding arc with a slight tilt and soften the back of the deck.
+        const depth = (1 - Math.cos(angle)) / 2;
+        const x = Math.sin(angle) * width * .345;
+        const y = -depth * Math.min(290, width * .245);
+        const scale = 1 - .6 * depth;
+        const turn = -Math.sin(angle) * 22;
+        card.style.setProperty('--pose', 'translate(-50%, -50%) translate3d(' + x + 'px,' + y + 'px,0) rotateY(' + turn + 'deg) rotateZ(' + (-4 - 6 * depth) + 'deg) scale(' + scale + ')');
+        card.style.setProperty('--depth', String(1 - .94 * depth ** 1.65));
         card.style.zIndex = String(100 - Math.round(distance * 10));
         card.toggleAttribute('data-front', center === index);
       });
       const title = cards[center].querySelector('h3').textContent;
-      if (caption.textContent !== title) caption.textContent = title;
+      if (caption.textContent !== title) {
+        caption.textContent = title;
+        grid.dispatchEvent(new Event('rob:front'));
+      }
     }
     function tick() {
       const delta = destination - position;
@@ -245,70 +250,58 @@
           card.removeAttribute('aria-label');
         });
       }
-      if (!before || reduce.matches) { before = undefined; return; }
+      if (!before || reduce.matches || grid.dataset.mode==='single') { before = undefined; return; }
       transitions = cards.flatMap((card, i) => {
         const rect = card.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > innerHeight + 200) return [];
         const old = before[i];
-        const from = {opacity: .14, translate: clamp(old.x - rect.x, -160, 160) + 'px ' + clamp(old.y - rect.y, -85, 85) + 'px', scale: String(clamp(old.width / Math.max(rect.width, 1), .83, 1.12))};
-        return [card.animate([from, {opacity: 1, translate: '0 0', scale: '1'}], {duration: 480, delay: Math.min(i, 5) * 22, easing: ease, fill: 'backwards'})];
+        // Keep every transition inside its destination column, even on a breakpoint change.
+        const lift = clamp(old.y - rect.y, -24, 24) || 14;
+        const from = {opacity: 0, translate: '0 ' + lift + 'px', scale: '.985'};
+        return [card.animate([from, {opacity: 1, translate: '0 0', scale: '1'}], {duration: 420, delay: Math.min(i, 5) * 24, easing: ease, fill: 'backwards'})];
       });
       before = undefined;
     }
     grid.addEventListener('rob:beforelayout', () => {
-      before = cards.map(card => card.getBoundingClientRect());
       transitions.forEach(animation => animation.cancel());
+      before = cards.map(card => card.getBoundingClientRect());
     });
     grid.addEventListener('rob:layout', applyMode);
     window.addEventListener('resize', () => { if (fan()) drawFan(); });
     applyMode();
   }
 
-  if (orbit) {
-    orbit.setAttribute('data-lens','');
-    const cells = list('a,button', orbit);
-    const count = Math.ceil(Math.sqrt(cells.length));
-    function nameImages() {
-      list('button', orbit).forEach(button => button.setAttribute('aria-label', button.textContent));
+  // Only spend bandwidth and decoding time on films that are actually visible.
+  if ('IntersectionObserver' in window) {
+    const visibleClips = new Set();
+    function syncClips() {
+      const allowMotion = !document.hidden && !reduce.matches && !navigator.connection?.saveData;
+      for (const clip of visibleClips) {
+        const hiddenFanCard = clip.closest('.cards[data-mode=fan] .card:not([data-front])');
+        if (!allowMotion || hiddenFanCard) {
+          clip.pause();
+          clip.removeAttribute('data-playing');
+          continue;
+        }
+        if (!clip.src) clip.src = clip.dataset.preview;
+        if (clip.paused) clip.play().catch(() => clip.removeAttribute('data-playing'));
+      }
     }
-    nameImages();
-    document.addEventListener('rob:language', nameImages);
-    let px = 0, py = 0, tx = 0, ty = 0, frame = 0;
-    function project() {
-      px += (tx - px) * .14;
-      py += (ty - py) * .14;
-      const step = orbit.clientWidth / count;
-      cells.forEach((cell, i) => {
-        const cx = i % count - (count - 1) / 2;
-        const cy = Math.floor(i / count) - (count - 1) / 2;
-        const dx = cx - px, dy = cy - py, distance = Math.hypot(dx, dy);
-        const lens = Math.exp(-distance * distance * .62);
-        const x = (cx * .66 + dx * .58 / (1 + distance * .42)) * step;
-        const y = (cy * .66 + dy * .58 / (1 + distance * .42)) * step * .78;
-        cell.style.transform = 'translate(-50%, -50%) translate(' + x + 'px,' + y + 'px) scale(' + (.52 + lens * .98) + ')';
-        cell.style.zIndex = String(Math.round(lens * 20));
-      });
-      frame = Math.abs(px - tx) + Math.abs(py - ty) < .005 ? 0 : requestAnimationFrame(project);
-    }
-    function aim(x, y) {
-      if (reduce.matches) x = y = 0;
-      tx = x; ty = y;
-      if (!frame) project();
-    }
-    orbit.addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch') return;
-      const r = orbit.getBoundingClientRect();
-      aim(((e.clientX - r.left) / r.width - .5) * count, ((e.clientY - r.top) / r.height - .5) * count);
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (isIntersecting) visibleClips.add(target);
+        else { visibleClips.delete(target); target.pause(); }
+      }
+      syncClips();
     });
-    orbit.addEventListener('pointerleave', () => aim(0, 0));
-    orbit.addEventListener('focusin', e => {
-      const i = cells.indexOf(e.target);
-      if (i >= 0 && e.target.matches(':focus-visible')) aim(i % count - (count-1)/2, Math.floor(i/count) - (count-1)/2);
-    });
-    orbit.addEventListener('focusout', e => { if (!orbit.contains(e.relatedTarget)) aim(0,0); });
-    window.addEventListener('resize', () => aim(0,0));
-    reduce.addEventListener('change', () => aim(0,0));
-    project();
+    for (const film of list('video[data-preview]')) {
+      film.addEventListener('playing', () => film.setAttribute('data-playing',''));
+      observer.observe(film);
+    }
+    document.addEventListener('visibilitychange', syncClips);
+    reduce.addEventListener('change', syncClips);
+    grid?.addEventListener('rob:layout', syncClips);
+    grid?.addEventListener('rob:front', syncClips);
   }
 
   // Keep the native pointer for text selection and precise positioning.
@@ -328,7 +321,7 @@
     delete cursor.dataset.state;
   }
   function renderCursor() {
-    const speed=reduce.matches?1:.4;
+    const speed=reduce.matches?1:.29;
     px+=(x-px)*speed;
     py+=(y-py)*speed;
     cursor.style.transform='translate3d('+px+'px,'+py+'px,0)';
@@ -338,7 +331,7 @@
     // A native dialog paints in the top layer; its follower must live there too.
     const host=target?.closest('dialog[open]') || document.querySelector('dialog[open]') || document.body;
     if(cursor.parentElement!==host) host.append(cursor);
-    cursor.dataset.state=target?.closest(projects)&&!target.closest('.dragging')?'project':'dot';
+    cursor.dataset.state=target?.closest(projects)&&!target.closest('.dragging,[data-dragging]')?'project':'dot';
   }
   function follow(e) {
     if(e.pointerType==='touch' || !fine.matches) { clearCursor(); return; }

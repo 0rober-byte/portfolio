@@ -9,86 +9,109 @@
   const mask = sample.getContext('2d', {willReadFrequently:true});
   if (!ink || !mask) return;
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = {x:0, y:0, strength:0, inside:false};
-  let dots=[], pitch=3, w=0, h=0, padX=0, padY=0;
-  let frame=0, started=0, onscreen=true, color='';
+  // The actual RobGD SVG stays in the flow as the accessible, solid fallback.
+  const still = matchMedia('(hover: none), (max-width: 809px), (prefers-reduced-motion: reduce)');
+  const pointer = {x:0, y:0, tx:0, ty:0, strength:0, inside:false};
+  let rows=[], w=0, h=0, padX=0, padY=0, frame=0, last=0, started=0;
+  let onscreen=true, color='', accent='';
   function stop() { cancelAnimationFrame(frame); frame=0; }
   function schedule() {
-    if (!frame && dots.length && onscreen && !document.hidden) frame=requestAnimationFrame(paint);
+    if (!frame && rows.length && onscreen && !document.hidden) frame=requestAnimationFrame(paint);
   }
   function paint(time) {
     frame=0;
-    if (!onscreen || document.hidden) return;
+    if (!onscreen || document.hidden || !rows.length) return;
     if (!started) started=time;
-    const age=reduced.matches?1:Math.min(1,(time-started)/850);
-    const strength=pointer.inside && !reduced.matches?1:0;
+    const age=Math.min(1,(time-started)/850);
+    const strength=pointer.inside?1:0;
+    const moving=pointer.inside || pointer.strength>.005;
+    // Keep the idle ripple at 24 fps and track the pointer at the display rate.
+    if (!moving && age===1 && time-last<40) { schedule(); return; }
+    last=time;
     pointer.strength+=(strength-pointer.strength)*.18;
-    const radius=Math.min(82,Math.max(46,w*.17));
+    pointer.x+=(pointer.tx-pointer.x)*.24;
+    pointer.y+=(pointer.ty-pointer.y)*.24;
     ink.clearRect(0,0,w+2*padX,h+2*padY);
-    ink.fillStyle=color;
-    ink.beginPath();
-    for (const dot of dots) {
-      // A sweep assembles the original outline. The pointer bends the local grid.
-      const progress=Math.min(1,Math.max(0,age*1.65-dot.x/w*.65));
-      if (!progress) continue;
-      const dx=dot.x-pointer.x, dy=dot.y-pointer.y;
-      const distance=Math.hypot(dx,dy);
-      const influence=Math.max(0,1-distance/radius)**2*pointer.strength;
-      const push=18*influence/Math.max(1,distance);
-      const settle=(1-progress)**2;
-      const x=padX+dot.x+dx*push+settle*dot.scatter;
-      const y=padY+dot.y+dy*push+settle*(dot.row%2?7:-7);
-      const wide=pitch*(.64+.24*influence)*progress;
-      const high=pitch*(dot.row%3===0?.34:.46)*progress;
-      ink.rect(x-wide/2,y-high/2,wide,high);
+    const phase=time*.0015;
+    // Quiet intervals restore the fine monochrome grid between short pulses.
+    const pulse=Math.max(0,Math.sin((time-started)*.00132))**2;
+    const amplitude=Math.max(pulse,pointer.strength);
+    let painted=0;
+    for (const row of rows) {
+      const wave=Math.sin(row.y*.145+phase)+.42*Math.sin(row.y*.7-phase*1.3);
+      const shift=wave*row.jitter*amplitude;
+      const green=Math.sin(row.seed+phase*1.4)>1-amplitude*.31;
+      const dy=row.y-pointer.y;
+      const approach=Math.max(0,1-Math.abs(dy)/88)*pointer.strength;
+      ink.fillStyle=green?accent:color;
+      for (const dot of row.dots) {
+        const progress=Math.min(1,Math.max(0,age*1.52-dot.x/w*.52));
+        if (!progress) continue;
+        const dx=dot.x-pointer.x;
+        const pull=approach*Math.max(0,1-Math.abs(dx)/98)**2;
+        const x=padX+dot.x+shift+(1-progress)*row.scatter+dx*pull*.68;
+        const y=padY+row.y+dy*pull*.37;
+        if (dot.brand && !green) ink.fillStyle=accent;
+        // Individual pixels avoid large compound paths disappearing on some GPUs.
+        ink.fillRect(x,y,(1.06+pull*.8)*progress,(1.08+pull*.8)*progress);
+        if (dot.brand && !green) ink.fillStyle=color;
+        painted++;
+      }
     }
-    ink.fill();
-    field.setAttribute('data-painted','');
-    if (!reduced.matches && (age<1 || Math.abs(strength-pointer.strength)>.002)) schedule();
+    if (painted) field.setAttribute('data-painted','');
+    schedule();
   }
   function sampleLogo() {
-    if (!logo.complete || !logo.naturalWidth) return;
+    if (still.matches || !logo.complete || !logo.naturalWidth) {
+      stop();
+      rows=[];
+      field.removeAttribute('data-painted');
+      return;
+    }
     const bounds=field.getBoundingClientRect();
     w=Math.round(bounds.width); h=Math.round(bounds.height);
     if(!w || !h) return;
-    padX=w*.1;padY=h*.1;
+    padX=w*.1; padY=h*.1;
     const dpr=Math.min(devicePixelRatio||1,2);
+    sample.width=w; sample.height=h;
+    mask.drawImage(logo,0,0,w,h);
+    const rgba=mask.getImageData(0,0,w,h).data;
+    rows=[];
+    for (let y=1;y<h;y+=2) {
+      const seed=Math.sin(y*17.27)*839.143;
+      const row={y,seed,dots:[],jitter:2+Math.sin(seed)*2.8,scatter:Math.cos(seed)*26};
+      for (let x=1;x<w;x+=2) {
+        const k=4*(y*w+x);
+        if (rgba[k+3]>100) row.dots.push({x,brand:rgba[k+1]-rgba[k]>70});
+      }
+      if (row.dots.length) rows.push(row);
+    }
+    field.removeAttribute('data-painted');
     canvas.width=Math.round((w+2*padX)*dpr);
     canvas.height=Math.round((h+2*padY)*dpr);
     ink.setTransform(dpr,0,0,dpr,0,0);
-    sample.width=w;sample.height=h;
-    mask.drawImage(logo,0,0,w,h);
-    const alpha=mask.getImageData(0,0,w,h).data;
-    pitch=Math.max(2,Math.min(3.2,w/145));
-    dots=[];
-    let row=0;
-    for(let y=pitch/2;y<h;y+=pitch,row++) {
-      for(let x=pitch/2;x<w;x+=pitch) {
-        if(alpha[4*(Math.floor(y)*w+Math.floor(x))+3]<100) continue;
-        dots.push({x,y,row,scatter:Math.sin(x*.17+y*.23)*18});
-      }
-    }
-    color=getComputedStyle(field).color;
-    if(dots.length) schedule();
-    else field.removeAttribute('data-painted');
-  }
-  function track(e) {
-    if(e.pointerType==='touch'||reduced.matches) return;
-    const bounds=field.getBoundingClientRect();
-    pointer.x=e.clientX-bounds.left;pointer.y=e.clientY-bounds.top;pointer.inside=true;
+    const style=getComputedStyle(field);
+    color=style.color;
+    accent=style.getPropertyValue('--green').trim();
     schedule();
   }
-  field.addEventListener('pointermove',track,{passive:true});
-  field.addEventListener('pointerleave',()=>{pointer.inside=false;schedule()});
+  const stage=field.parentElement;
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||still.matches) return;
+    const bounds=field.getBoundingClientRect();
+    pointer.tx=e.clientX-bounds.left;
+    pointer.ty=e.clientY-bounds.top;
+    if(!pointer.inside){pointer.x=pointer.tx;pointer.y=pointer.ty}
+    pointer.inside=true;
+  },{passive:true});
+  stage.addEventListener('pointerleave',()=>{pointer.inside=false});
   logo.addEventListener('load',sampleLogo);
   new ResizeObserver(sampleLogo).observe(field);
-  const visibility=new IntersectionObserver(([entry])=>{
+  new IntersectionObserver(([entry])=>{
     onscreen=entry.isIntersecting;
     if(onscreen)schedule();else stop();
-  });
-  visibility.observe(field);
+  }).observe(field);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule()});
-  reduced.addEventListener('change',()=>{pointer.inside=false;pointer.strength=0;schedule()});
+  still.addEventListener('change',sampleLogo);
   sampleLogo();
 })();

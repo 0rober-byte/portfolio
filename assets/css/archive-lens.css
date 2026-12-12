@@ -1,0 +1,64 @@
+.field { background: var(--paper); min-height: calc(100svh - 64px); padding: 18px var(--gutter); }
+.field .orbit {
+  width: min(96vw, 110svh, 980px);
+  aspect-ratio: 1.14;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-content: center;
+  align-items: center;
+  gap: clamp(5px, 1vw, 14px);
+}
+.field .orbit > :is(a,button) {
+  display: grid;
+  place-items: center;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: 1.15;
+  padding: 0;
+  background: transparent;
+  touch-action: inherit;
+}
+.field .orbit img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 3px;
+  pointer-events: none;
+  box-shadow: none;
+}
+.field .orbit[data-projected] { touch-action: pan-y pinch-zoom; user-select: none; }
+.field .orbit[data-projected] > :is(a,button) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 23%;
+}
+.field .orbit > :is(a,button) span {
+  inset: auto auto 0 50%;
+  transform: translate(-50%, 55%);
+  width: max-content;
+  max-width: 108%;
+  padding: 3px 7px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font: 500 11px/1.2 var(--text-font);
+}
+.field .orbit > :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; z-index: 102 !important; }
+.field .orbit[data-dragging] > * span { display: none; }
+.field .orbit[data-dragging], .field .orbit[data-dragging] > * { cursor: grabbing; }
+@media (max-width:680px) {
+  .field { min-height: min(76svh, 140vw); }
+  .field .orbit { width: min(95vw, 78svh); }
+  .field .orbit:not([data-projected]) { grid-template-columns: repeat(4, minmax(0,1fr)); aspect-ratio: auto; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .field .orbit { max-width: 720px; }
+}

@@ -13,9 +13,16 @@ const fromCopy = (get,tag) => local(...langs.map(l => get(copy[l])),tag);
 const work = local('Work','Proyectos','Progetti'), archive = local('Archive','Archivo','Archivio'), profile = fromCopy(t=>t.nav[0]);
 const links = `<a href="/#works">${work}</a><a href="/play/">${archive}</a><a href="/about/">${profile}</a>`;
 const langButtons = langs.map(l=>`<button data-lang="${l}" lang="${l}" type="button" aria-label="${({en:'English',es:'Español',it:'Italiano'})[l]}">${l.toUpperCase()}</button>`).join('');
-const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature">Robertino Marrazzo<span class="sig-dot">.</span></a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary">${links}<div class="langs">${langButtons}</div><button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">◐</button></nav></header>`;
+const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature">Robertino Marrazzo</a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary">${links}<div class="langs">${langButtons}</div><button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">◐</button></nav></header>`;
 const social = `<a href="mailto:romadgcv@gmail.com">Email ↗</a><a href="https://www.instagram.com/robgd_">Instagram ↗</a><a href="https://www.linkedin.com/in/robertinomarrazzo/">LinkedIn ↗</a><a href="https://www.behance.net/robertinomarrazzo">Behance ↗</a>`;
-const footer = `<footer class="end"><a class="end-title" href="/contact/">${fromCopy(t=>t.talk)} <span class="end-arrow" aria-hidden="true">↗</span></a><div class="end-columns"><img class="brandmark" src="/assets/logos/Rob_negro.svg" alt="RobGD"><nav>${links}</nav><nav>${social}</nav></div><div class="legal">${fromCopy(t=>t.footer[3])}${fromCopy(t=>t.footer[4])}</div></footer>`;
+const footer = `<footer class="end">
+  <a class="end-title" href="/contact/">${fromCopy(t=>t.talk)}<span class="end-arrow" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 26 26 6M6 6h20v20"/></svg></span></a>
+  <div class="end-columns">
+    <nav class="follow">${local('Follow','Seguime','Seguimi','small')}${social}</nav>
+    <nav>${local('Explore','Explorá','Esplora','small')}${links}</nav>
+  </div>
+  <div class="legal">${fromCopy(t=>t.footer[3])}<a href="/"><img class="brandmark" src="/assets/logos/Rob_negro.svg" alt="RobGD"></a>${fromCopy(t=>t.footer[4])}</div>
+</footer>`;
 const shell = read('index.html');
 const page = (route,title,main,extra='',description=copy.en.hero) => {
   const file=path.join(out,route,'index.html');
@@ -31,14 +38,31 @@ function card(p,i) {
   const project = read('projects/'+p.slug+'/index.html');
   const intro = project.match(/<p class="lead"[^>]*>[^<]+<\/p>/)?.[0];
   if (!intro) throw Error('Missing project introduction: '+p.slug);
-  return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art"><img src="${p.cover}" ${i>1?'loading="lazy"':''} alt=""><span aria-hidden="true">↗</span></div></a>`;
+  // Keep the landscape cover for projects whose only films are vertical.
+  const movie = project.match(/<video[^>]+src="([^"]+-Principal\.mp4)"/i)?.[1];
+  const preview = movie ? `<video muted playsinline loop preload="none" aria-hidden="true" data-preview="${esc(movie)}"></video>` : '';
+  return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art"><img src="${p.cover}" ${i>1?'loading="lazy"':''} alt="">${preview}<span aria-hidden="true">↗</span></div></a>`;
 }
 const layouts = [['two','2 columns','2 columnas','2 colonne'],['three','3 columns','3 columnas','3 colonne'],['list','List','Lista','Elenco'],['fan','Fan','Abanico','Ventaglio']];
-page('','Robertino Marrazzo | Senior Graphic Designer',`<main id="content"><section class="splash"><div class="logo-field"><img class="brandmark" width="679" height="166" src="/assets/logos/Rob_negro.svg" alt="RobGD"><canvas aria-hidden="true"></canvas></div><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><div class="layouts"><button type="button" class="view-trigger" id="view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="view-options">${local('View','Vista','Vista')}<i aria-hidden="true"></i></button><div id="view-options" role="menu" aria-labelledby="view-trigger" hidden>${layouts.map(([id,...label])=>`<button type="button" role="menuitemradio" tabindex="-1" data-layout="${id}" aria-checked="${id==='two'}">${local(...label)}</button>`).join('')}</div></div></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`,'<script defer src="/assets/js/logo-field.js"></script>');
+page('','Robertino Marrazzo | Senior Graphic Designer',`<main id="content"><section class="splash"><div class="logo-stage"><div class="logo-field"><img class="brandmark" width="679" height="166" src="/assets/logos/Rob_negro.svg" alt="RobGD"><canvas aria-hidden="true"></canvas></div></div><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><div class="layouts"><button type="button" class="view-trigger" id="view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="view-options">${local('View','Vista','Vista')}<i aria-hidden="true"></i></button><div id="view-options" role="menu" aria-labelledby="view-trigger" hidden>${layouts.map(([id,...label])=>`<button type="button" role="menuitemradio" tabindex="-1" data-layout="${id}" aria-checked="${id==='two'}">${local(...label)}</button>`).join('')}</div></div></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`,'<script defer src="/assets/js/logo-field.js"></script>');
 const xp = read('site/experience.html').replaceAll('data-proof-', 'data-');
 const brands = read('site/brands.html').replace('Brands I’ve worked with',fromCopy(t=>t.brands));
 const services = Array.from({length:4},(_,i)=>`<article>${fromCopy(t=>t.services[2][i],'h3')}${fromCopy(t=>t.services[3][i],'p')}</article>`).join('');
-page('about','Robertino Marrazzo',`<main id="content" class="bio"><section class="profile"><div class="portrait"><img src="/assets/images/Foto-2.webp" alt="Robertino Marrazzo"><img class="alternate" src="/assets/images/Foto-1.webp" alt=""></div><div><h1>${fromCopy(t=>t.about[1])}</h1>${fromCopy(t=>t.about[2],'p')}${[0,1,2,3].map(i=>fromCopy(t=>t.bio[i],'p')).join('')}<a class="cta-link" id="cv" download href="/assets/cv/Robertino-Marrazzo-EN.pdf">${local('Download CV','Descargar CV','Scarica CV')} ↓</a></div></section>${xp}<section class="services" id="services">${fromCopy(t=>t.services[0],'h2')}<div>${fromCopy(t=>t.services[1],'h3')}${services}</div></section>${brands}</main>`);
+const profileLinks = `<div class="profile-links"><h2>Robertino Marrazzo</h2>
+  <div>${social}<a class="cta-link" id="cv" download href="/assets/cv/Robertino-Marrazzo-EN.pdf">${local('Download CV','Descargar CV','Scarica CV')} ↓</a></div>
+</div>`;
+page('about','Robertino Marrazzo',`<main id="content" class="bio">
+  <section class="profile">
+    <div class="portrait"><img src="/assets/images/Foto-2.webp" alt="Robertino Marrazzo"><img class="alternate" src="/assets/images/Foto-1.webp" alt=""></div>
+    <div class="profile-copy">
+      <h1>${local('Hi!','¡Hola!','Ciao!')}</h1>
+      ${fromCopy(t=>t.about[1],'p')}${fromCopy(t=>t.about[2],'p')}
+      ${[0,1,2,3].map(i=>fromCopy(t=>t.bio[i],'p')).join('')}
+      ${profileLinks}
+    </div>
+  </section>
+  ${xp}<section class="services" id="services">${fromCopy(t=>t.services[0],'h2')}<div>${fromCopy(t=>t.services[1],'h3')}${services}</div></section>${brands}
+</main>`);
 const contact = read('site/contact.html').replace('Let’s work together',fromCopy(t=>t.cta[0])).replace('<h2>Have a project<br>in mind?</h2>',fromCopy(t=>t.cta[1].replace(/<br\s*\/?>/g,' '),'h1'));
 page('contact','Contact',`<main id="content">${contact}</main>`,`<script type="application/json" id="form-copy">${JSON.stringify(Object.fromEntries(langs.map(l=>[l,copy[l].contact])))}</script>`);
 const groups = [
@@ -54,24 +78,48 @@ const archiveTiles=items.map(({url,label},i)=>{
 }).join('');
 const stills = items.filter(item=>!item.url.endsWith('.mp4'));
 let workIndex = 0, stillIndex = 0;
-const fieldItems = Array.from({length:25}, (_,i) => {
-  if(i % 3 === 0) {
+const fieldItems = Array.from({length:49}, (_,i) => {
+  if(i % 6 === 0) {
     const p = works[workIndex++];
     return `<a href="${href(p)}" aria-label="${esc(p.title)}"><img src="${p.cover}" alt=""><span>${esc(p.title)}</span></a>`;
   }
-  const item = stills[Math.floor(stillIndex++ * stills.length / 16)];
+  const item = stills[Math.floor(stillIndex++ * stills.length / 40)];
   const label = item.label.map(s=>s+' '+(items.indexOf(item)+1));
   return `<button type="button" data-archive-item="${esc(item.url)}"><img src="${esc(item.url)}" alt="">${local(...label)}</button>`;
 }).join('');
-page('play','RobGD | Visual archive',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`);
+page('play','RobGD | Visual archive',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`,'<link rel="stylesheet" href="/assets/css/archive-lens.css"><script defer src="/assets/js/archive-lens.js"></script>');
 for(const [i,p] of works.entries()){
   const source = read('projects/'+p.slug+'/index.html');
   const start = source.indexOf('<section class="intro">'), end = source.indexOf('<div class="project-nav">',start);
   if(start<0||end<0) throw Error('Missing project structure: '+p.slug);
   let story=source.slice(start,end);
   const related=works[(i+1)%works.length];
-  const credits=`<section class="credits">${p.role?local(p.role.en,p.role.es,p.role.it,'p'):''}${local(...p.services,'p')}${p.live?`<a class="cta-link" href="${esc(p.live)}">${local('Visit website','Visitar sitio','Visita il sito')} ↗</a>`:''}</section>`;
-  page('projects/'+p.slug,p.title,`<main id="content" class="case"><div id="case-content">${story}${credits}<a class="next" href="${href(related)}">${fromCopy(t=>t.next)}<strong>${related.title} ↗</strong></a></div></main>`,'<link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>');
+  const heroEnd=story.indexOf('</section>');
+  const intro=story.slice(0,heroEnd);
+  const category=intro.match(/<div class="eyebrow"[^>]*>[^<]+<\/div>/)?.[0];
+  if (!category) throw Error('Missing category: '+p.slug);
+  const linkName = p.live?.includes('behance.net') ? 'Behance' : local('Website','Sitio web','Sito web');
+  const facts=`<div class="case-facts">
+    <div>${local('Category','Categoría','Categoria')}${category}</div>
+    ${p.live?`<div>${local('Links','Enlaces','Link')}<a href="${esc(p.live)}">${linkName} ↗</a></div>`:''}
+  </div>`;
+  story=intro.replace(category,'')+facts+story.slice(heroEnd);
+  story=story.replace(/<figcaption>(Design \/ Application|Motion \/ Video) — (\d+)<\/figcaption>/g, (_,kind,n) => {
+    const labels=kind.startsWith('Design')
+      ? [kind,'Diseño / Aplicación','Design / Applicazione']
+      : [kind,'Movimiento / Video','Animazione / Video'];
+    return local(...labels.map(label=>label+' — '+n),'figcaption');
+  });
+  const role=p.role && langs.some((l,n)=>p.role[l]!==p.services[n]);
+  const credits=`<section class="credits">
+    ${role?`<div>${local('My role','Mi rol','Il mio ruolo','h3')}${local(p.role.en,p.role.es,p.role.it,'p')}</div>`:''}
+    <div>${local('Services','Servicios','Servizi','h3')}${local(...p.services,'p')}</div>
+  </section>`;
+  const next=`<a class="next" href="${href(related)}">
+    <div>${fromCopy(t=>t.next)}<strong>${esc(related.title)} ↗</strong></div>
+    <img src="${esc(related.cover)}" loading="lazy" alt="">
+  </a>`;
+  page('projects/'+p.slug,p.title,`<main id="content" class="case"><div id="case-content">${story}${credits}${next}</div></main>`,'<link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>');
 }
 fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
 console.log('Built home, archive, profile, contact and '+projects.length+' project pages.');
