@@ -14,12 +14,12 @@ const work = local('Work','Proyectos','Progetti'), archive = local('Archive','Ar
 const links = `<a href="/#works">${work}</a><a href="/play/">${archive}</a><a href="/about/">${profile}</a>`;
 const langButtons = langs.map(l=>`<button data-lang="${l}" lang="${l}" type="button" aria-label="${({en:'English',es:'Español',it:'Italiano'})[l]}">${l.toUpperCase()}</button>`).join('');
 const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature">Robertino Marrazzo</a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary">${links}<div class="langs">${langButtons}</div><button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">◐</button></nav></header>`;
-const social = `<a href="mailto:romadgcv@gmail.com">Email ↗</a><a href="https://www.instagram.com/robgd_">Instagram ↗</a><a href="https://www.linkedin.com/in/robertinomarrazzo/">LinkedIn ↗</a><a href="https://www.behance.net/robertinomarrazzo">Behance ↗</a>`;
+const social = `<a href="https://www.linkedin.com/in/robertinomarrazzo/">LinkedIn</a><a href="https://www.instagram.com/robgd_">Instagram</a><a href="mailto:romadgcv@gmail.com">Email</a><a href="https://www.behance.net/robertinomarrazzo">Behance</a>`;
 const footer = `<footer class="end">
-  <a class="end-title" href="/contact/">${fromCopy(t=>t.talk)}<span class="end-arrow" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 26 26 6M6 6h20v20"/></svg></span></a>
+  <a class="end-title" href="mailto:romadgcv@gmail.com">${local('Let’s Connect.','Hablemos.','Parliamone.')}<span class="end-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
   <div class="end-columns">
     <nav class="follow">${local('Follow','Seguime','Seguimi','small')}${social}</nav>
-    <nav>${local('Explore','Explorá','Esplora','small')}${links}</nav>
+    <nav>${local('Explore','Explorá','Esplora','small')}${links}<a href="/contact/">${local('Contact','Contacto','Contatti')}</a></nav>
   </div>
   <div class="legal">${fromCopy(t=>t.footer[3])}<a href="/"><img class="brandmark" src="/assets/logos/Rob_negro.svg" alt="RobGD"></a>${fromCopy(t=>t.footer[4])}</div>
 </footer>`;
@@ -41,27 +41,28 @@ function card(p,i) {
   // Keep the landscape cover for projects whose only films are vertical.
   const movie = project.match(/<video[^>]+src="([^"]+-Principal\.mp4)"/i)?.[1];
   const preview = movie ? `<video muted playsinline loop preload="none" aria-hidden="true" data-preview="${esc(movie)}"></video>` : '';
-  return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art"><img src="${p.cover}" ${i>1?'loading="lazy"':''} alt="">${preview}<span aria-hidden="true">↗</span></div></a>`;
+  return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art-slot"><div class="art"><img src="${p.cover}" ${i>1?'loading="lazy"':''} alt="">${preview}<span aria-hidden="true">↗</span></div></div></a>`;
 }
 const layouts = [['two','2 columns','2 columnas','2 colonne'],['three','3 columns','3 columnas','3 colonne'],['list','List','Lista','Elenco'],['fan','Fan','Abanico','Ventaglio']];
 page('','Robertino Marrazzo | Senior Graphic Designer',`<main id="content"><section class="splash"><div class="logo-stage"><div class="logo-field"><img class="brandmark" width="679" height="166" src="/assets/logos/Rob_negro.svg" alt="RobGD"><canvas aria-hidden="true"></canvas></div></div><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><div class="layouts"><button type="button" class="view-trigger" id="view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="view-options">${local('View','Vista','Vista')}<i aria-hidden="true"></i></button><div id="view-options" role="menu" aria-labelledby="view-trigger" hidden>${layouts.map(([id,...label])=>`<button type="button" role="menuitemradio" tabindex="-1" data-layout="${id}" aria-checked="${id==='two'}">${local(...label)}</button>`).join('')}</div></div></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`,'<script defer src="/assets/js/logo-field.js"></script>');
-const xp = read('site/experience.html').replaceAll('data-proof-', 'data-');
-const brands = read('site/brands.html').replace('Brands I’ve worked with',fromCopy(t=>t.brands));
-const services = Array.from({length:4},(_,i)=>`<article>${fromCopy(t=>t.services[2][i],'h3')}${fromCopy(t=>t.services[3][i],'p')}</article>`).join('');
+const resume = require('./resume.cjs')({local, fromCopy});
+const brands = read('site/brands.html').replace('Brands I’ve worked with',fromCopy(t=>t.brands)).replace('class="eyebrow"','class="rule"');
 const profileLinks = `<div class="profile-links"><h2>Robertino Marrazzo</h2>
-  <div>${social}<a class="cta-link" id="cv" download href="/assets/cv/Robertino-Marrazzo-EN.pdf">${local('Download CV','Descargar CV','Scarica CV')} ↓</a></div>
+  <div>${social}<a id="cv" download href="/assets/cv/Robertino-Marrazzo-EN.pdf">${local('Resume','Descargar CV','Scarica CV')}</a></div>
 </div>`;
 page('about','Robertino Marrazzo',`<main id="content" class="bio">
   <section class="profile">
     <div class="portrait"><img src="/assets/images/Foto-2.webp" alt="Robertino Marrazzo"><img class="alternate" src="/assets/images/Foto-1.webp" alt=""></div>
     <div class="profile-copy">
       <h1>${local('Hi!','¡Hola!','Ciao!')}</h1>
-      ${fromCopy(t=>t.about[1],'p')}${fromCopy(t=>t.about[2],'p')}
-      ${[0,1,2,3].map(i=>fromCopy(t=>t.bio[i],'p')).join('')}
-      ${profileLinks}
+      ${[0,1,2].map(i=>fromCopy(t=>t.bio[i],'p')).join('')}
+      ${local('Originally from Argentina, I’m based in Messina, Italy. I work remotely with clients and creative teams worldwide in Spanish, Italian and English.',
+        'Soy argentino y vivo en Mesina, Italia. Trabajo a distancia con clientes y equipos creativos de distintos países en español, italiano e inglés.',
+        'Sono argentino e vivo a Messina, in Italia. Collaboro da remoto con clienti e team creativi internazionali in spagnolo, italiano e inglese.','p')}
     </div>
   </section>
-  ${xp}<section class="services" id="services">${fromCopy(t=>t.services[0],'h2')}<div>${fromCopy(t=>t.services[1],'h3')}${services}</div></section>${brands}
+  <div class="history">${profileLinks}${resume}</div>
+  ${brands}
 </main>`);
 const contact = read('site/contact.html').replace('Let’s work together',fromCopy(t=>t.cta[0])).replace('<h2>Have a project<br>in mind?</h2>',fromCopy(t=>t.cta[1].replace(/<br\s*\/?>/g,' '),'h1'));
 page('contact','Contact',`<main id="content">${contact}</main>`,`<script type="application/json" id="form-copy">${JSON.stringify(Object.fromEntries(langs.map(l=>[l,copy[l].contact])))}</script>`);
@@ -110,9 +111,19 @@ for(const [i,p] of works.entries()){
       : [kind,'Movimiento / Video','Animazione / Video'];
     return local(...labels.map(label=>label+' — '+n),'figcaption');
   });
+  // Keep the original, localized concept, challenge and system text with the artwork.
+  const steps = story.match(/<p class="process-copy"[^>]*>[^<]+<\/p>/g);
+  if (steps?.length !== 3) throw Error('Missing story: '+p.slug);
+  const headings = [['Overview','Resumen','Panoramica'],['Problem','Problema','Problema'],['Solution','Solución','Soluzione']];
   const role=p.role && langs.some((l,n)=>p.role[l]!==p.services[n]);
+  const overview=steps[1]+(role?local(p.role.en,p.role.es,p.role.it,'p'):'');
+  const narrative = [overview,steps[0],steps[2]].map((body,i)=>
+    `<article class="process-step">${local(...headings[i],'h2')}${body}</article>`).join('');
+  const process = `<section class="project-process"><div class="process-grid">${narrative}</div></section>`;
+  story = story.replace(/<section class="project-process"[\s\S]*?<\/section>/, process)
+    .replace('gallery case-four-up','gallery editorial-grid');
   const credits=`<section class="credits">
-    ${role?`<div>${local('My role','Mi rol','Il mio ruolo','h3')}${local(p.role.en,p.role.es,p.role.it,'p')}</div>`:''}
+    <div>${local('Client','Cliente','Cliente','h3')}<p>${esc(p.client || p.title)}</p></div>
     <div>${local('Services','Servicios','Servizi','h3')}${local(...p.services,'p')}</div>
   </section>`;
   const next=`<a class="next" href="${href(related)}">

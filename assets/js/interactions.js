@@ -57,7 +57,7 @@
   }
 
   function rollingLinks() {
-    for (const link of list('.mast nav > a, .end-columns nav > a, .end-title')) {
+    for (const link of list('.mast nav > a, .end-columns nav > a, .end-title, .profile-links a')) {
       let label = link.querySelector('.roll-label') || link.querySelector('[data-es]');
       if (!label) {
         label = document.createElement('span');
@@ -85,9 +85,9 @@
 
   if ('IntersectionObserver' in window) {
     const selectors = [
-      '.work-tools', '.cards .card', '.archive .rule', '.tile', '.profile p', '.portrait',
+      '.work-tools', '.archive .rule', '.tile', '.profile p', '.portrait', '.resume .rule', '.resume-row',
       '.career-heading', '.career-item', '.services h2', '.services article', '.clients .eyebrow', '.client-row',
-      '.contact-form', '.contact-details', '.cta h1', '.end-title', '.end-columns', '.legal',
+      '.contact-form', '.contact-details', '.cta h1', '.end-title', '.end-columns',
       '.case .case-facts', '.case .eyebrow', '.case .cover-wrap', '.case .process-title', '.case .process-step',
       '.case .section-head', '.case .gallery figure', '.case .brand-kit h2', '.case .brand-kit figure',
       '.case .digital-brand-applications h2', '.case .digital-app-label', '.case .digital-brand-applications figure',
@@ -116,9 +116,32 @@
     prepare();
     reduce.addEventListener('change',prepare);
     document.addEventListener('focusin',e=>{const el=e.target.closest('[data-await-scroll]');if(el)show(el)});
-    grid?.addEventListener('rob:layout',()=>{
-      if(grid.dataset.mode==='fan') list('[data-await-scroll]',grid).forEach(show);
-    });
+    if (grid) {
+      // Observe the stationary link, not the artwork moving inside its bounds.
+      const slots = list('.card, .art-slot', grid);
+      const entrances = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting, boundingClientRect: rect} of entries) {
+          if (isIntersecting || rect.top < 0) target.removeAttribute('data-below');
+          else target.setAttribute('data-below','');
+        }
+      }, {rootMargin:'0px 0px -24px'});
+      function watchCards() {
+        entrances.disconnect();
+        const skip = reduce.matches || grid.dataset.mode === 'fan';
+        for (const slot of slots) {
+          slot.toggleAttribute('data-below', !skip && slot.getBoundingClientRect().top >= innerHeight - 24);
+          if (!skip) entrances.observe(slot);
+        }
+      }
+      watchCards();
+      grid.addEventListener('rob:layout',watchCards);
+      reduce.addEventListener('change',watchCards);
+      grid.addEventListener('focusin', e => {
+        const card = e.target.closest('.card');
+        card?.removeAttribute('data-below');
+        card?.querySelector('.art-slot').removeAttribute('data-below');
+      });
+    }
   }
 
   if (grid) {
@@ -309,7 +332,7 @@
   cursor.className = 'work-cursor';
   cursor.setAttribute('aria-hidden','true');
   const arrow = document.createElement('span');
-  arrow.textContent = '↗';
+  arrow.append(document.querySelector('.end-arrow svg').cloneNode(true));
   cursor.append(arrow);
   document.body.append(cursor);
   const projects = '.card, .orbit a, .tile, .orbit [data-archive-item], .case .next, .case [data-source], .case .brand-kit figure a, .case .push-preview-link';
@@ -320,8 +343,11 @@
     frame=0;
     delete cursor.dataset.state;
   }
-  function renderCursor() {
-    const speed=reduce.matches?1:.29;
+  let lastFrame=0;
+  function renderCursor(now) {
+    const dt=frame ? now-lastFrame : 16;
+    lastFrame=now;
+    const speed=reduce.matches ? 1 : 1-Math.exp(-dt/57);
     px+=(x-px)*speed;
     py+=(y-py)*speed;
     cursor.style.transform='translate3d('+px+'px,'+py+'px,0)';
@@ -338,7 +364,7 @@
     x=e.clientX;y=e.clientY;
     if(!visible){px=x;py=y;visible=true}
     cursorAt(e.target);
-    if(!frame)renderCursor();
+    if(!frame)renderCursor(performance.now());
   }
   document.addEventListener('pointermove',follow,{passive:true});
   document.addEventListener('pointerover',follow,{passive:true});
