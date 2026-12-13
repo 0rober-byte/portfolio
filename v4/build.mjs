@@ -13,6 +13,26 @@ const write = (route,body) => {
   fs.writeFileSync(file,body)
 }
 for (const file of ['style.css','client.js']) write(file,fs.readFileSync('v4/'+file))
+// Keep the isolated demos inside their host even with independent browser zoom.
+if (!local) for(const slug of ['mi-cuenta','estudio-legal-sine']){
+  const route='projects/'+slug+'/demo/index.html'
+  const source=fs.readFileSync(path.join(dir,route),'utf8')
+  const sync=`<script>
+  if(parent!==window){
+    addEventListener('message',event=>{
+      if(event.source!==parent || event.data?.type!=='portfolio-frame')return
+      const {width,height}=event.data
+      if(!Number.isFinite(width)||!Number.isFinite(height)||width<240||height<240)return
+      const right=Math.max(0,document.documentElement.clientWidth-width)
+      const bottom=Math.max(0,innerHeight-height)
+      let style=document.getElementById('frame-bounds')
+      if(!style){style=document.createElement('style');style.id='frame-bounds';document.head.append(style)}
+      style.textContent='body{max-width:'+width+'px!important;margin-inline:0!important}.bnav,.overlay{right:'+right+'px!important;bottom:'+bottom+'px!important}.toast{left:'+Math.min(width,document.documentElement.clientWidth)/2+'px!important}'
+    })
+  }
+  </script>`
+  write(route,source.replace('</body>',sync+'</body>'))
+}
 const domain='https://robertinomarrazzo.com'
 const asset = src => (local?domain:'')+'/'+src.replace(/^\//,'')
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -105,7 +125,7 @@ for(const [n,lang] of languages.entries()){
     ${p.video?`<video muted loop playsinline preload="none" data-loop="${asset(p.video)}" aria-hidden="true"></video>`:''}
     <span class="pitch">${p.line}</span><div class="legend"><h2>${esc(p.title)}</h2>${chips(p)}</div></a>`).join('')
   const rail=`<section class="rail" aria-label="${c.moreProjects}"><div class="strip">${projects.slice(6).map(p=>`<a href="${p.href}"><div>${image(p.cover)}<small>${p.title}</small></div><h2>${p.line}</h2></a>`).join('')}</div>
-    <a class="pill" href="${root}/work/">${c.work}</a></section>`
+    <div class="rail-nav"><button aria-label="${c.prev}" data-dir="-1">←</button><a class="pill" href="${root}/work/">${c.work}</a><button aria-label="${c.next}" data-dir="1">→</button></div></section>`
   page('/','',opening+`<div class="features">${features}</div>`+marquee(c.moreProjects,root+'/work/',work)+
     `<section class="note"><p>${c.hero} ${c.about[2]}</p><a class="pill" href="${root}/about/">${c.about[3]}</a></section>`+rail)
 

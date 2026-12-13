@@ -133,8 +133,26 @@ for(const frame of document.querySelectorAll('.frame')){
     iframe.style.height=Math.round(frame.clientHeight/factor)+'px'
     iframe.style.transform='scale('+factor+')'
   }
-  new ResizeObserver(fit).observe(frame)
+  const sync=()=>iframe.contentWindow?.postMessage({type:'portfolio-frame',width:iframe.clientWidth,height:iframe.clientHeight},'*')
+  iframe.addEventListener('load',sync)
+  new ResizeObserver(()=>{fit();sync()}).observe(frame)
+  sync()
   fit()
+}
+const strip=$('.strip')
+if(strip){
+  const arrows=document.querySelectorAll('.rail-nav button')
+  const update=()=>{
+    arrows[0].disabled=strip.scrollLeft<2
+    arrows[1].disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2
+  }
+  for(const arrow of arrows)arrow.onclick=()=>{
+    const [a,b]=strip.children
+    strip.scrollBy({left:(b.offsetLeft-a.offsetLeft)*Number(arrow.dataset.dir),behavior:reduce.matches?'instant':'smooth'})
+  }
+  strip.addEventListener('scroll',update,{passive:true})
+  new ResizeObserver(update).observe(strip)
+  update()
 }
 const form=$('form')
 if(form)form.onsubmit=async e=>{

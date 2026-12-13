@@ -302,3 +302,9 @@ footer .marquee{font-size:10.65vw}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+.rail-nav{display:flex;align-items:center;justify-content:center;gap:1em;padding:0 var(--gap)}
+.rail-nav button{flex:none;font-size:26px;width:48px;height:48px;border-radius:50%;border:1px solid}
+.rail-nav button:disabled{opacity:.3}
+.rail-nav button:hover:enabled{background:black;color:white}
+@media(max-width:480px){.rail-nav{gap:10px}.rail-nav .pill{padding-inline:.5em;font-size:16px}}
