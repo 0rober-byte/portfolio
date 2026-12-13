@@ -101,7 +101,7 @@ for(const [n,lang] of languages.entries()){
     <button id="menu" aria-label="${t('Menu','Menú','Menu')}" aria-controls="panel" aria-expanded="false"><span></span></button></header>
     <div id="shade"></div><nav id="panel" inert aria-label="${t('Navigation','Navegación','Navigazione')}">
     <div class="big-links">${['work','about','services','contact'].map((key,i)=>`<a href="${root}/${key}/">${[work,...c.nav][i]}</a>`).join('')}</div>
-    <div class="panel-base"><div><a href="${formLink}">${start}</a><a href="mailto:${email}">${email}</a></div>${langNav(route)}</div></nav>`
+    <div class="panel-base"><div><a href="${formLink}">${start}</a><a href="mailto:${email}">${email}</a><button hidden id="motion" data-play="${play}" data-pause="${pause}" aria-label="${pause}"></button></div>${langNav(route)}</div></nav>`
     const foot=`<footer><div class="foot-top"><a href="${formLink}">${start}${arrow}</a><a href="${root}/contact/">${c.cta[3]}${arrow}</a><a href="${li}">LinkedIn${arrow}</a><a href="${home?ig:'#top'}">${home?'@robgd_':top+' ↑'}</a></div>
     ${home?marquee(c.cta[0],formLink,contact):`<div class="details"><div>Messina — Italia<br><a href="mailto:${email}">${email}</a></div><div>${social}</div></div>`}
     <div class="foot-base"><span>© ${rm} — 2026</span>${langNav(route)}</div>${home?'':wordmark}</footer>`
@@ -114,21 +114,21 @@ for(const [n,lang] of languages.entries()){
     <link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script></head>
     <body id="top" class="${dark?'dark':''} ${home?'home':''}"><a class="skip" href="#main">${t('Skip to content','Saltar al contenido','Vai al contenuto')}</a>
     ${nav}<main id="main">${content}</main>${foot}${extra}
-    <button hidden id="motion" data-play="${play}" data-pause="${pause}" aria-label="${pause}"></button>
-    <div id="pointer" aria-hidden="true"></div></body></html>`)
+    
+    <div id="pointer" aria-hidden="true"><span>${t('View','Ver','Vedi')}</span></div></body></html>`)
     urlList.push(url)
   }
 
-  const opening=`<div class="reel">${image(projects[0].cover,'',true)}<video muted playsinline preload="none" data-reel="${films.map(asset).join('|')}" aria-hidden="true"></video>
-    <a href="#selection" aria-label="${rm} — ${c.featured}">${wordmark}</a></div>
-    <h1 class="statement" id="selection">${c.headline.join('<br>')}</h1>`
+  const opening=`<div class="stage"><div class="reel">${image(projects[0].cover,'',true)}<video muted playsinline preload="none" data-reel="${films.map(asset).join('|')}" aria-hidden="true"></video>
+    </div><a class="signature" href="#selection" aria-label="${rm} — ${c.featured}">${wordmark}</a></div>
+    <div class="paper"><h1 class="statement" id="selection">${c.headline.join('<br>')}</h1>`
   const features=projects.slice(0,6).map(p=>`<a class="feature" href="${p.href}">${image(p.cover,p.title)}
     ${p.video?`<video muted loop playsinline preload="none" data-loop="${asset(p.video)}" aria-hidden="true"></video>`:''}
     <span class="pitch">${p.line}</span><div class="legend"><h2>${esc(p.title)}</h2>${chips(p)}</div></a>`).join('')
   const rail=`<section class="rail" aria-label="${c.moreProjects}"><div class="strip">${projects.slice(6).map(p=>`<a href="${p.href}"><div>${image(p.cover)}<small>${p.title}</small></div><h2>${p.line}</h2></a>`).join('')}</div>
     <div class="rail-nav"><button aria-label="${c.prev}" data-dir="-1">←</button><a class="pill" href="${root}/work/">${c.work}</a><button aria-label="${c.next}" data-dir="1">→</button></div></section>`
   page('/','',opening+`<div class="features">${features}</div>`+marquee(c.moreProjects,root+'/work/',work)+
-    `<section class="note"><p>${c.hero} ${c.about[2]}</p><a class="pill" href="${root}/about/">${c.about[3]}</a></section>`+rail)
+    `<section class="note"><p>${c.hero} ${c.about[2]}</p><a class="pill" href="${root}/about/">${c.about[3]}</a></section>`+rail+'</div>')
 
   const shelf=projects.map(p=>`<a class="row" href="${p.href}"><h2><small>${p.title}</small> ${p.line}</h2>${chips(p,2)}${image(p.cover)}</a>`).join('')
   page('/work/',work,`<div class="banner lemon"><h1>${c.headline.join(' ')}</h1></div><section class="index">${shelf}</section>`)
@@ -197,8 +197,8 @@ for(const [n,lang] of languages.entries()){
     else if(i===1||i===8||i===11) body=step(0)+boards+step(1)+communication+first+step(2)+last
     else if(i===2||i===7) body=step(0)+first+step(1)+communication+last+step(2)+boards
     else body=step(0)+communication+step(1)+first+last+step(2)+boards
-    const ending=`<section class="next">${image(next.cover)}<a href="${next.href}"><span>${next.title}</span><small>${launch}${arrow}</small></a><a href="${root}/work/">← ${work}</a></section>`
-    page(pathOf(p),p.title,`<article class="case">${[0,2,7,10,12].includes(i)?lead+intro:intro+lead}${context}${body}</article>`+ending,
+    const ending=`<section class="next">${image(next.cover)}<a href="${next.href}"><span><small>${t('Up next','Siguiente proyecto','Prossimo progetto')}</small>${next.title}</span><small>${launch}${arrow}</small></a><a href="${root}/work/">← ${work}</a></section>`
+    page(pathOf(p),p.title,`<article class="case"><div class="case-opening">${intro+lead}</div>${context}${body}</article>`+ending,
       {description:p.description,pic:p.cover,extra:`<dialog aria-label="${esc(p.title)}"><button aria-label="${close}">×</button><img alt=""></dialog>`})
   }
   projects.forEach(caseStudy)

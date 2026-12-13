@@ -7,7 +7,7 @@ const menu=$('#menu'), panel=$('#panel'), dialog=$('dialog')
 function toggle(open){
   menu.setAttribute('aria-expanded',String(open))
   panel.inert=!open
-  for(const node of $$('main,footer,.id,.contact-link,.skip,#motion')) node.inert=open
+  for(const node of $$('main,footer,.id,.contact-link,.skip')) node.inert=open
   body.classList.toggle('open',open)
   if(open) panel.querySelector('a').focus({preventScroll:true})
   else menu.focus({preventScroll:true})
@@ -18,15 +18,30 @@ panel.onclick=e=>{if(e.target.closest('a'))toggle(false)}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!panel.inert)toggle(false)
 })
-let previous=scrollY
+// Keep the navigation off the artwork only while travelling down.
+let previous=scrollY, idle
 addEventListener('scroll',()=>{
-  if(Math.abs(scrollY-previous)<6)return
-  body.classList.toggle('descend',scrollY>90 && scrollY>previous)
-  previous=scrollY
+  const y=Math.max(0,scrollY)
+  if(!panel.inert || Math.abs(y-previous)<2)return
+  body.classList.toggle('descend',y>35 && y>previous)
+  previous=y
+  clearTimeout(idle)
+  idle=setTimeout(()=>body.classList.remove('descend'),850)
 },{passive:true})
+
+// If a layer would conceal its own content, let it flow normally.
+const title=$('.case-title'), footer=$('footer')
+function checkLayers(){
+  footer.classList.toggle('tall',footer.offsetHeight>innerHeight)
+  if(title)title.parentElement.classList.toggle('tall',title.offsetHeight+55>innerHeight)
+}
+const sizes=new ResizeObserver(checkLayers)
+for(const element of [title,footer].filter(Boolean))sizes.observe(element)
+addEventListener('resize',checkLayers)
+checkLayers()
 addEventListener('pageshow',()=>{
   if(!panel.inert)toggle(false)
-  body.classList.remove('descend','press','mouse')
+  body.classList.remove('descend','press','mouse','project-hover')
 })
 
 // Difference blending samples the actual surface below the pointer.
@@ -36,7 +51,7 @@ document.addEventListener('pointermove',e=>{
   const x=e.clientX,y=e.clientY
   pointer.style.transform='translate3d('+x+'px,'+y+'px,0)'
   body.classList.add('mouse')
-  body.classList.toggle('over',!!e.target.closest('a,button'))
+  setTarget(e.target)
   body.classList.toggle('native',!!e.target.closest('iframe,video[controls],input,textarea,select,dialog'))
   if(e.target.closest('.row')){
     body.style.setProperty('--x',x+'px')
@@ -47,63 +62,108 @@ document.documentElement.onpointerleave=()=>body.classList.remove('mouse')
 addEventListener('pointerdown',()=>body.classList.add('press'))
 addEventListener('pointerup',()=>body.classList.remove('press'))
 
-const reveal=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries) if(isIntersecting){
-    target.classList.remove('await')
-    reveal.unobserve(target)
-  }
-},{rootMargin:'0px 0px 240px'})
-for(const el of $$('.step,.gallery figure,.context,.note,.services article,.statement,.row')){
-  if(el.getBoundingClientRect().top>innerHeight*1.25){
-    el.classList.add('enter','await')
-    reveal.observe(el)
-  }
+function setTarget(target){
+  body.classList.toggle('over',!!target.closest('a,button'))
+  body.classList.toggle('project-hover',!!target.closest('.feature'))
 }
-document.addEventListener('focusin',e=>e.target.closest('.await')?.classList.remove('await'))
+// The link below a stationary cursor can change while scrolling.
+document.addEventListener('pointerover',e=>{
+  if(fine.matches&&e.pointerType==='mouse')setTarget(e.target)
+})
+addEventListener('blur',()=>body.classList.remove('mouse','press'))
 
-// Only one reel source is active. The image remains visible until playback starts.
-const motion=$('#motion'), reel=$('[data-reel]'), loops=$$('[data-loop]')
-let paused=reduce.matches||navigator.connection?.saveData===true, timer, slide=0
+// Crossfade two film layers only after the replacement can play.
+const motion=$('#motion'), reel=$('[data-reel]'), loops=$('[data-loop]')
 const playlist=reel?.dataset.reel.split('|')
+let paused=reduce.matches||navigator.connection?.saveData===true
+let active=reel, slide=0, timer, pending
 const visible=new Set()
-function switchFilm(){
-  clearTimeout(timer)
-  reel.classList.remove('ready')
-  slide=(slide+1)%playlist.length
-  reel.removeAttribute('src')
-  if(!paused&&visible.has(reel)&&!document.hidden)start(reel)
+const running=()=>!paused&&!document.hidden
+const spare=reel?.cloneNode(false)
+if(spare){
+  spare.removeAttribute('data-reel')
+  reel.after(spare)
 }
-function start(v){
-  if(v.dataset.stopped||paused||document.hidden)return
-  if(!v.getAttribute('src'))v.src=v===reel?playlist[slide]:v.dataset.loop
+function cueNext(){
+  clearTimeout(timer)
+  if(!running()||!visible.has(reel)||pending)return
+  timer=setTimeout(()=>{
+    slide=(slide+1)%playlist.length
+    const next=active===reel?spare:reel
+    pending=next
+    next.src=playlist[slide]
+    next.muted=true
+    next.play().catch(()=>{
+      if(pending!==next)return
+      pending=null
+      cueNext()
+    })
+  },4200)
+}
+function runReel(){
+  if(!running()||!visible.has(reel)){
+    clearTimeout(timer)
+    pending=null
+    reel.pause()
+    spare.pause()
+    return
+  }
+  if(!active.getAttribute('src'))active.src=playlist[slide]
+  active.muted=true
+  active.play().catch(cueNext)
+}
+for(const film of [reel,spare].filter(Boolean)){
+  film.loop=true
+  film.onplaying=()=>{
+    if(!running()||!visible.has(reel))return film.pause()
+    if(film===pending){
+      active.pause()
+      active.classList.remove('ready')
+      active=film
+      pending=null
+    }
+    if(film!==active)return film.pause()
+    film.classList.add('ready')
+    cueNext()
+  }
+}
+function sync(v){
+  if(v===reel)return runReel()
+  if(!running()||!visible.has(v))return v.pause()
+  if(v.dataset.stopped)return
+  if(!v.getAttribute('src'))v.src=v.dataset.loop
   v.muted=true
   v.play().catch(()=>{})
-}
-if(reel){
-  reel.onended=switchFilm
-  reel.onerror=()=>{clearTimeout(timer);timer=setTimeout(switchFilm,3000)}
 }
 function updateMotion(){
   body.classList.toggle('paused',paused)
   motion.hidden=!reel&&!$('.marquee')&&!loops.length
   motion.setAttribute('aria-label',paused?motion.dataset.play:motion.dataset.pause)
-  for(const v of visible) paused||document.hidden?v.pause():start(v)
+  for(const v of visible)sync(v)
 }
 const watcher=new IntersectionObserver(entries=>{
-  for(const {target:v,isIntersecting} of entries){
-    if(isIntersecting){visible.add(v);start(v)}
-    else{visible.delete(v);v.pause()}
+  for(const {target,isIntersecting} of entries){
+    const v=target.classList.contains('screen-range')?reel:target
+    if(isIntersecting)visible.add(v)
+    else visible.delete(v)
+    sync(v)
   }
-},{threshold:.08})
-for(const v of [...loops,reel].filter(Boolean)){
+})
+// A non-sticky marker tracks the part of the reel still uncovered.
+const windowSlot=$('.stage')
+if(windowSlot){
+  const marker=document.createElement('div')
+  marker.className='screen-range'
+  windowSlot.append(marker)
+  watcher.observe(marker)
+}
+for(const v of loops){
   v.onplaying=()=>{
     v.classList.add('ready')
     delete v.dataset.stopped
-    if(v===reel){clearTimeout(timer);timer=setTimeout(switchFilm,4200)}
   }
   v.onpause=()=>{
-    if(v===reel)clearTimeout(timer)
-    if(v.controls&&visible.has(v)&&!paused&&!document.hidden)v.dataset.stopped='1'
+    if(v.controls&&visible.has(v)&&running())v.dataset.stopped='1'
   }
   if(v.controls&&paused)v.src=v.dataset.loop
   watcher.observe(v)
