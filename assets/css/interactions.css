@@ -153,7 +153,7 @@ body { font-optical-sizing: none; }
   .cards[data-mode=three] .card-meta span:first-child { display: none; }
   .cards[data-mode=three] .card-meta span:last-child { text-align: left; }
 }
-/* An elliptical track keeps each of the nine original project links in the tab order. */
+/* An elliptical track keeps every project link in the tab order. */
 .cards[data-mode=fan] {
   display: block; position: relative; perspective: 850px; overflow: clip;
   min-height: 310px; height: clamp(310px,49vw,640px); padding: 0;

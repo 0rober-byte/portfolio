@@ -10,6 +10,19 @@ const strings = {
 };
 const formCopy=JSON.parse(one('#form-copy')?.textContent||'{}');
 const form=one('#contact-form');
+// Keep the event names used by the published portfolio. No form values are sent.
+function eventMetric(name,data) {
+  if(typeof window.va==='function') window.va('event',{name,data});
+}
+const projectPath=location.pathname.match(/^\/projects\/([^/]+)\/(?:index\.html)?$/);
+if(projectPath) eventMetric('Project Opened',{project:projectPath[1]});
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href]');
+  if(!link)return;
+  if(link.id==='cv') eventMetric('CV Download',{language:document.documentElement.lang});
+  const method=link.protocol==='mailto:'?'Email':link.hostname==='wa.me'?'WhatsApp':null;
+  if(method)eventMetric('Contact Click',{method,source:projectPath?'project_page':form?'contact':'homepage'});
+},{capture:true});
 let statusKey='';
 let lang=get('language');
 function renderLanguage(value) {
@@ -143,7 +156,13 @@ if(form)form.addEventListener('submit',async e=>{
   const status=one('#contact-status');
   const report=key=>{statusKey=key;status.textContent=formCopy[lang][key]};
   report('sending');
-  try{const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});if(!response.ok)throw Error('delivery');form.reset();report('success')}catch{report('error')}finally{submit.disabled=false}
+  try{
+    const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});
+    if(!response.ok)throw Error('delivery');
+    const result=await response.json();
+    if(result.ok===false||result.errors?.length)throw Error('delivery');
+    form.reset();report('success');eventMetric('Contact Form Submitted');
+  }catch{report('error')}finally{submit.disabled=false}
 });
 if(location.pathname==='/'){
   const legacy={about:'/about/',services:'/about/#services',contact:'/contact/',work:'/#works',experience:'/about/#experience',brands:'/about/#brands'};

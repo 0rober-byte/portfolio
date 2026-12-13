@@ -1,8 +1,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {projects, copy} = require('./content.json');
-if (process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'preview') {
-  throw new Error('Portfolio V3 builds on Vercel only in the Preview environment.');
+const production = process.env.VERCEL_ENV === 'production';
+const publicOrigin = 'https://robertinomarrazzo.vercel.app';
+if (production && (process.env.VERCEL_PROJECT_ID !== 'prj_F4x5k7gqdV1RYVAmT1zXp14RhvW4' ||
+    process.env.VERCEL_GIT_COMMIT_REF !== 'portfolio-v3')) {
+  throw new Error('Production requires the portfolio project and portfolio-v3 branch.');
 }
 const read = file => fs.readFileSync(file, 'utf8');
 const out = 'dist';
@@ -24,22 +27,31 @@ const footer = `<footer class="end">
   <div class="legal">${fromCopy(t=>t.footer[3])}<a href="/"><img class="brandmark" src="/assets/logos/Rob_negro.svg" alt="RobGD"></a>${fromCopy(t=>t.footer[4])}</div>
 </footer>`;
 const shell = read('index.html');
+const routes = [];
 const page = (route,title,main,extra='',description=copy.en.hero) => {
   const file=path.join(out,route,'index.html');
+  const url = publicOrigin + '/' + (route ? route+'/' : '');
+  routes.push(url);
+  const discovery = production
+    ? `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)} — RobGD"><meta property="og:description" content="${esc(description)}"><script defer src="/_vercel/insights/script.js"></script>`
+    : '<meta name="robots" content="noindex, nofollow">';
   fs.mkdirSync(path.dirname(file),{recursive:true});
-  fs.writeFileSync(file,shell.replace(/{{(\w+)}}/g,(_,key)=>({title:esc(title),description:esc(description),header,main,footer,extra})[key]));
+  fs.writeFileSync(file,shell.replace(/{{(\w+)}}/g,(_,key)=>({title:esc(title),description:esc(description),discovery,header,main,footer,extra})[key]));
 };
 fs.mkdirSync(out,{recursive:true});
 for(const dir of ['assets','img','videos','projects/push-app/live']) fs.cpSync(dir,path.join(out,dir),{recursive:true});
 fs.copyFileSync('projects/push-app/demo.html',path.join(out,'projects/push-app/demo.html'));
-const works = [2,4,3,0,1,5,6,7,8].map(i=>projects[i]);
+require('./videos.cjs')(out);
+// Only pin the leading projects. New case studies follow in catalog order.
+const featured = ['gloow','red-mutual','buenos-aires-vending'];
+const works = [...featured.map(slug=>projects.find(p=>p.slug===slug)), ...projects.filter(p=>!featured.includes(p.slug))];
 const href = p=>'/projects/'+p.slug+'/';
 function card(p,i) {
   const project = read('projects/'+p.slug+'/index.html');
   const intro = project.match(/<p class="lead"[^>]*>[^<]+<\/p>/)?.[0];
   if (!intro) throw Error('Missing project introduction: '+p.slug);
   // Keep the landscape cover for projects whose only films are vertical.
-  const movie = project.match(/<video[^>]+src="([^"]+-Principal\.mp4)"/i)?.[1];
+  const movie = project.match(/<video class="cover"[^>]+src="([^"]+\.mp4)"/i)?.[1];
   const preview = movie ? `<video muted playsinline loop preload="none" aria-hidden="true" data-preview="${esc(movie)}"></video>` : '';
   return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art-slot"><div class="art"><img src="${p.cover}" ${i>1?'loading="lazy"':''} alt="">${preview}<span aria-hidden="true">↗</span></div></div></a>`;
 }
@@ -78,13 +90,14 @@ const archiveTiles=items.map(({url,label},i)=>{
   return `<button class="tile" data-source="${url}" aria-label="${name(0)}" data-label-en="${name(0)}" data-label-es="${name(1)}" data-label-it="${name(2)}">${media}</button>`;
 }).join('');
 const stills = items.filter(item=>!item.url.endsWith('.mp4'));
+const fieldSize = Math.max(49,works.length*2);
 let workIndex = 0, stillIndex = 0;
-const fieldItems = Array.from({length:49}, (_,i) => {
-  if(i % 6 === 0) {
+const fieldItems = Array.from({length:fieldSize}, (_,i) => {
+  if(i === Math.round(workIndex * (fieldSize-1)/(works.length-1))) {
     const p = works[workIndex++];
     return `<a href="${href(p)}" aria-label="${esc(p.title)}"><img src="${p.cover}" alt=""><span>${esc(p.title)}</span></a>`;
   }
-  const item = stills[Math.floor(stillIndex++ * stills.length / 40)];
+  const item = stills[Math.floor(stillIndex++ * stills.length / (fieldSize-works.length))];
   const label = item.label.map(s=>s+' '+(items.indexOf(item)+1));
   return `<button type="button" data-archive-item="${esc(item.url)}"><img src="${esc(item.url)}" alt="">${local(...label)}</button>`;
 }).join('');
@@ -124,13 +137,19 @@ for(const [i,p] of works.entries()){
     .replace('gallery case-four-up','gallery editorial-grid');
   const credits=`<section class="credits">
     <div>${local('Client','Cliente','Cliente','h3')}<p>${esc(p.client || p.title)}</p></div>
+    ${p.year?`<div>${local('Year','Año','Anno','h3')}${Array.isArray(p.year)?local(...p.year,'p'):'<p>'+esc(p.year)+'</p>'}</div>`:''}
     <div>${local('Services','Servicios','Servizi','h3')}${local(...p.services,'p')}</div>
   </section>`;
   const next=`<a class="next" href="${href(related)}">
     <div>${fromCopy(t=>t.next)}<strong>${esc(related.title)} ↗</strong></div>
     <img src="${esc(related.cover)}" loading="lazy" alt="">
   </a>`;
-  page('projects/'+p.slug,p.title,`<main id="content" class="case"><div id="case-content">${story}${credits}${next}</div></main>`,'<link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>');
+  const description=intro.match(/<p class="lead"[^>]*>([^<]+)<\/p>/)?.[1] || p.services[0];
+  page('projects/'+p.slug,p.title,`<main id="content" class="case"><div id="case-content">${story}${credits}${next}</div></main>`,`<meta property="og:image" content="${publicOrigin}${esc(p.cover)}"><link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>`,description);
 }
-fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
+const sitemap = path.join(out,'sitemap.xml');
+if (production) {
+  fs.writeFileSync(sitemap, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(url=>'<url><loc>'+url+'</loc></url>').join('\n')}\n</urlset>\n`);
+} else if (fs.existsSync(sitemap)) fs.unlinkSync(sitemap);
+fs.writeFileSync(path.join(out,'robots.txt'),production ? 'User-agent: *\nAllow: /\nSitemap: '+publicOrigin+'/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n');
 console.log('Built home, archive, profile, contact and '+projects.length+' project pages.');

@@ -203,6 +203,39 @@
         "es": "Identidad visual, dirección de arte, UX/UI móvil y biblioteca de componentes reutilizables en Figma.",
         "it": "Identità visiva, art direction, UX/UI mobile e libreria di componenti riutilizzabili in Figma."
       }
+    },
+    {
+      "slug": "gallardo-montali",
+      "title": "Gallardo Montali",
+      "client": "Gallardo Montali",
+      "cover": "/assets/images/gallardo-montali/cover.webp",
+      "category": [
+        "MARKETING DESIGN / VISUAL COMMUNICATION",
+        "DISEÑO DE MARKETING / COMUNICACIÓN VISUAL",
+        "DESIGN PER IL MARKETING / COMUNICAZIONE VISIVA"
+      ],
+      "services": [
+        "Digital marketing design, social media, motion content, advertising and print materials.",
+        "Diseño de marketing digital, redes sociales, contenidos audiovisuales, publicidad y materiales impresos.",
+        "Design per il marketing digitale, social media, contenuti video, pubblicità e materiali stampati."
+      ],
+      "year": ["2023–Present", "2023–Actualidad", "2023–Oggi"]
+    },
+    {
+      "slug": "sin-querer-queriendo",
+      "title": "Sin Querer Queriendo",
+      "client": "Sin Querer Queriendo",
+      "cover": "/assets/images/sin-querer-queriendo/cover.webp",
+      "category": [
+        "BRAND IDENTITY / RETAIL DESIGN / ART DIRECTION",
+        "IDENTIDAD VISUAL / DISEÑO RETAIL / DIRECCIÓN DE ARTE",
+        "IDENTITÀ VISIVA / RETAIL DESIGN / ART DIRECTION"
+      ],
+      "services": [
+        "Brand identity, environmental graphics, retail signage, packaging, print and digital communication.",
+        "Identidad visual, gráfica ambiental, señalética comercial, packaging, comunicación impresa y digital.",
+        "Identità visiva, grafica ambientale, segnaletica retail, packaging, comunicazione stampata e digitale."
+      ]
     }
   ],
   "copy": {

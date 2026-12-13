@@ -117,6 +117,7 @@
 (() => {
   'use strict';
   const cases = {
+  "gallardo-montali": ["Gallardo Montali","The presentation brings together signage, stationery, a gold-bar certificate and commercial banners, illustrating how the established visual language extends across physical and digital marketing applications.","La presentación reúne señalética, papelería, un certificado de lingotes y banners comerciales, mostrando cómo el lenguaje visual establecido se extiende a aplicaciones de marketing físicas y digitales.","La presentazione riunisce insegne, carta intestata, un certificato per lingotti e banner commerciali, mostrando come il linguaggio visivo consolidato si estenda alle applicazioni di marketing fisiche e digitali."],
   "chana-resto": [
     "Chaná Restó",
     "Olive tones, warm accents and food photography connect the restaurant’s atmosphere with menu promotions across Instagram feed, Stories and a web banner. The mockup demonstrates how a consistent visual language adapts to different formats.",
@@ -207,7 +208,7 @@
     const entry=cases[slug];
     if(!entry){section?.remove();return;}
     const lang=labels[document.documentElement.lang]?document.documentElement.lang:'en';
-    const label=labels[lang], caption=entry[{en:1,es:2,it:3}[lang]];
+    const label=slug==='gallardo-montali'?[labels[lang][0],({en:'Digital & print marketing — mockup',es:'Marketing digital e impreso — mockup',it:'Marketing digitale e stampa — mockup'})[lang]]:labels[lang], caption=entry[{en:1,es:2,it:3}[lang]];
     if(!section){
       section=document.createElement('section');
       section.className='digital-brand-applications';
@@ -239,6 +240,8 @@
 (() => {
  'use strict';
  const kits={
+  "sin-querer-queriendo": ["Sin Querer Queriendo",["Expressive lettering, signature orange, pastel accents and friendly pictograms establish a warm, recognizable identity for babies, children and families.","Modular layouts, clear hierarchy and graphic motifs create a flexible system for signage, displays and commercial communication."],["El lettering expresivo, el naranja institucional, los acentos pastel y los pictogramas amigables establecen una identidad cálida y reconocible para bebés, niños y familias.","La composición modular, la jerarquía clara y los recursos gráficos crean un sistema flexible para señalética, exhibición y comunicación comercial."],["Il lettering espressivo, l’arancione istituzionale, gli accenti pastello e i pittogrammi amichevoli definiscono un’identità calda e riconoscibile per neonati, bambini e famiglie.","Composizioni modulari, gerarchia chiara e risorse grafiche creano un sistema flessibile per segnaletica, esposizione e comunicazione commerciale."]],
+  "gallardo-montali": ["Gallardo Montali",["The established GM monogram, navy, gold and ivory palette and serif-led typography express the brand’s premium character and sense of trust.","Modular composition, restrained iconography, monogram patterns and product-focused imagery guide coherent applications across digital and printed materials."],["El monograma GM establecido, la paleta de azul noche, dorado y marfil y la tipografía con predominio de serif expresan el carácter premium y la confianza de la marca.","La composición modular, la iconografía sobria, los patrones del monograma y las imágenes de producto orientan aplicaciones coherentes en medios digitales e impresos."],["Il monogramma GM esistente, la palette blu notte, oro e avorio e la tipografia prevalentemente serif esprimono il carattere premium e l’affidabilità del brand.","Composizione modulare, iconografia essenziale, pattern del monogramma e immagini di prodotto guidano applicazioni coerenti sui media digitali e stampati."]],
   "gloow": [
     "GLOOW Agency",
     [
@@ -383,7 +386,9 @@
    if(!gallery)return;
    const anchor=gallery===modalGallery?gallery:gallery.closest('section');
    if(!anchor)return;
-   let section=anchor.nextElementSibling;
+   const insideStory = slug==='sin-querer-queriendo' && gallery===directGallery;
+   const story = insideStory && document.querySelector('#case-content .project-process');
+   let section=story ? story.querySelector('.brand-kit') : anchor.nextElementSibling;
    if(!section?.classList.contains('brand-kit'))section=null;
    const entry=kits[slug];
    if(!entry){section?.remove();return;}
@@ -394,7 +399,8 @@
      const id=gallery===modalGallery?'case-brand-kit-title':'page-brand-kit-title';
      section.setAttribute('aria-labelledby',id);
      section.innerHTML='<h2 id="'+id+'"></h2><div class="brand-kit-grid">'+Array.from({length:2},()=>'<figure><a target="_blank" rel="noopener"><img loading="lazy" decoding="async"></a><figcaption><h3></h3><p></p></figcaption></figure>').join('')+'</div>';
-     anchor.after(section);
+     if (story) story.append(section);
+     else anchor.after(section);
    }
    section.querySelector('h2').textContent=label[0];
    section.querySelectorAll('figure').forEach((figure,i)=>{
