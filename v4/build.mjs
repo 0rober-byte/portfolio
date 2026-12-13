@@ -136,12 +136,12 @@ for(const [n,lang] of languages.entries()){
   const clients=`<section class="clients"><h2>${c.brands}</h2><div>${data.brands.map(([src,alt])=>image(src,alt)).join('')}</div></section>`
   const cv=`<a href="${asset('assets/cv/Robertino-Marrazzo-'+lang.toUpperCase()+'.pdf')}" download>${pf[0]} ↓</a>`
   page('/about/',c.nav[0],`<div class="banner"><h1>${c.about[1]}</h1></div>
-    <div class="profile">${image('assets/images/Foto-2.webp',rm,true)}<div>${c.bio.map(p=>`<p>${p}</p>`).join('')}${cv}</div></div>
+    <div class="chapter"><div class="profile">${image('assets/images/Foto-2.webp',rm,true)}<div>${c.bio.map(p=>`<p>${p}</p>`).join('')}${cv}</div></div>
     <section class="experience"><small>${pf[1]}</small><h2>${pf[2]}</h2>${['Fordevs Agency','Business Media Lab','Red Mutual'].map((name,i)=>`<article><h3>${name}</h3><div>${pf[3+i*3]}<br>${pf[4+i*3]}</div><p>${pf[5+i*3]}</p></article>`).join('')}
-    <a class="pill" href="${li}">${pf[12]}${arrow}</a></section>${clients}`,{dark:true,pic:'assets/images/Foto-2.webp'})
+    <a class="pill" href="${li}">${pf[12]}${arrow}</a></section>${clients}</div>`,{dark:true,pic:'assets/images/Foto-2.webp'})
   page('/services/',c.nav[1],`<div class="banner"><h1>${c.services[1]}</h1></div>
-    <div class="services">${c.services[2].map((s,i)=>{const p=projects[[0,2,3,5][i]]
-      return `<article><div><h2>${s}</h2><p>${c.services[3][i]}</p><a class="pill" href="${p.href}">${p.title}${arrow}</a></div><a href="${p.href}">${image(p.cover,p.title)}</a></article>`}).join('')}</div>`,{dark:true})
+    <div class="chapter"><div class="services">${c.services[2].map((s,i)=>{const p=projects[[0,2,3,5][i]]
+      return `<article><div><h2>${s}</h2><p>${c.services[3][i]}</p><a class="pill" href="${p.href}">${p.title}${arrow}</a></div><a href="${p.href}">${image(p.cover,p.title)}</a></article>`}).join('')}</div></div>`,{dark:true})
 
   const field=(key,type,auto,required=true)=>`<label>${f[key]}<input name="${key}" type="${type}" autocomplete="${auto}" maxlength="${type==='email'?254:120}" ${required?'required':''}></label>`
   const brief=`<form id="brief" action="https://formspree.io/f/xwloyzbl" method="post" data-error="${f.error}" data-success="${f.success}" data-sending="${f.sending}">

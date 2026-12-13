@@ -30,13 +30,14 @@ addEventListener('scroll',()=>{
 },{passive:true})
 
 // If a layer would conceal its own content, let it flow normally.
-const title=$('.case-title'), footer=$('footer')
+const banner=$('.banner'), title=$('.case-title'), footer=$('footer')
 function checkLayers(){
   footer.classList.toggle('tall',footer.offsetHeight>innerHeight)
+  if(banner)banner.classList.toggle('tall',banner.offsetHeight>innerHeight)
   if(title)title.parentElement.classList.toggle('tall',title.offsetHeight+55>innerHeight)
 }
 const sizes=new ResizeObserver(checkLayers)
-for(const element of [title,footer].filter(Boolean))sizes.observe(element)
+for(const element of [title,banner,footer].filter(Boolean))sizes.observe(element)
 addEventListener('resize',checkLayers)
 checkLayers()
 addEventListener('pageshow',()=>{
@@ -52,8 +53,7 @@ document.addEventListener('pointermove',e=>{
   pointer.style.transform='translate3d('+x+'px,'+y+'px,0)'
   body.classList.add('mouse')
   setTarget(e.target)
-  body.classList.toggle('native',!!e.target.closest('iframe,video[controls],input,textarea,select,dialog'))
-  if(e.target.closest('.row')){
+  if($('.index')){
     body.style.setProperty('--x',x+'px')
     body.style.setProperty('--y',y+'px')
   }
@@ -63,8 +63,9 @@ addEventListener('pointerdown',()=>body.classList.add('press'))
 addEventListener('pointerup',()=>body.classList.remove('press'))
 
 function setTarget(target){
+  body.classList.toggle('native',!!target.closest('iframe,video[controls],input,textarea,select,dialog'))
   body.classList.toggle('over',!!target.closest('a,button'))
-  body.classList.toggle('project-hover',!!target.closest('.feature'))
+  body.classList.toggle('project-hover',!!target.closest('.feature,.next a:first-of-type'))
 }
 // The link below a stationary cursor can change while scrolling.
 document.addEventListener('pointerover',e=>{
