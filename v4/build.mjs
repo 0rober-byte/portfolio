@@ -68,6 +68,7 @@ const sectors=[
  ['Mutual services','Mutuales','Mutue'],['Vending'],['Automotive','Automotor','Automotive'],
  ['Education','Educación','Istruzione'],['Road safety','Seguridad vial','Sicurezza stradale']
 ]
+const arrow='<svg aria-hidden="true" style="display:inline-block;width:.92em;height:.92em;margin-left:.32em;vertical-align:-.05em;flex:none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg>'
 const wordmark=`<svg class="name" viewBox="0 0 1200 100" aria-hidden="true"><text x="0" y="92" textLength="1200" lengthAdjust="spacingAndGlyphs">${rm.toUpperCase()}</text></svg>`
 const image=(src,alt='',priority=false)=>`<img src="${asset(src)}" alt="${esc(alt)}" decoding="async" ${priority?'fetchpriority="high"':'loading="lazy"'}>`
 const urlList=[]
@@ -101,7 +102,7 @@ for(const [n,lang] of languages.entries()){
     <div id="shade"></div><nav id="panel" inert aria-label="${t('Navigation','Navegación','Navigazione')}">
     <div class="big-links">${['work','about','services','contact'].map((key,i)=>`<a href="${root}/${key}/">${[work,...c.nav][i]}</a>`).join('')}</div>
     <div class="panel-base"><div><a href="${formLink}">${start}</a><a href="mailto:${email}">${email}</a></div>${langNav(route)}</div></nav>`
-    const foot=`<footer><div class="foot-top"><a href="${formLink}">${start} ↗</a><a href="${root}/contact/">${c.cta[3]} ↗</a><a href="${li}">LinkedIn ↗</a><a href="${home?ig:'#top'}">${home?'@robgd_':top+' ↑'}</a></div>
+    const foot=`<footer><div class="foot-top"><a href="${formLink}">${start}${arrow}</a><a href="${root}/contact/">${c.cta[3]}${arrow}</a><a href="${li}">LinkedIn${arrow}</a><a href="${home?ig:'#top'}">${home?'@robgd_':top+' ↑'}</a></div>
     ${home?marquee(c.cta[0],formLink,contact):`<div class="details"><div>Messina — Italia<br><a href="mailto:${email}">${email}</a></div><div>${social}</div></div>`}
     <div class="foot-base"><span>© ${rm} — 2026</span>${langNav(route)}</div>${home?'':wordmark}</footer>`
     write(root+route+'index.html',`<!doctype html><html lang="${lang}"><head>
@@ -137,10 +138,10 @@ for(const [n,lang] of languages.entries()){
   page('/about/',c.nav[0],`<div class="banner"><h1>${c.about[1]}</h1></div>
     <div class="profile">${image('assets/images/Foto-2.webp',rm,true)}<div>${c.bio.map(p=>`<p>${p}</p>`).join('')}${cv}</div></div>
     <section class="experience"><small>${pf[1]}</small><h2>${pf[2]}</h2>${['Fordevs Agency','Business Media Lab','Red Mutual'].map((name,i)=>`<article><h3>${name}</h3><div>${pf[3+i*3]}<br>${pf[4+i*3]}</div><p>${pf[5+i*3]}</p></article>`).join('')}
-    <a class="pill" href="${li}">${pf[12]} ↗</a></section>${clients}`,{dark:true,pic:'assets/images/Foto-2.webp'})
+    <a class="pill" href="${li}">${pf[12]}${arrow}</a></section>${clients}`,{dark:true,pic:'assets/images/Foto-2.webp'})
   page('/services/',c.nav[1],`<div class="banner"><h1>${c.services[1]}</h1></div>
     <div class="services">${c.services[2].map((s,i)=>{const p=projects[[0,2,3,5][i]]
-      return `<article><div><h2>${s}</h2><p>${c.services[3][i]}</p><a class="pill" href="${p.href}">${p.title} ↗</a></div><a href="${p.href}">${image(p.cover,p.title)}</a></article>`}).join('')}</div>`,{dark:true})
+      return `<article><div><h2>${s}</h2><p>${c.services[3][i]}</p><a class="pill" href="${p.href}">${p.title}${arrow}</a></div><a href="${p.href}">${image(p.cover,p.title)}</a></article>`}).join('')}</div>`,{dark:true})
 
   const field=(key,type,auto,required=true)=>`<label>${f[key]}<input name="${key}" type="${type}" autocomplete="${auto}" maxlength="${type==='email'?254:120}" ${required?'required':''}></label>`
   const brief=`<form id="brief" action="https://formspree.io/f/xwloyzbl" method="post" data-error="${f.error}" data-success="${f.success}" data-sending="${f.sending}">
@@ -148,11 +149,11 @@ for(const [n,lang] of languages.entries()){
     <div><h2>${c.cta[1]}</h2><div>${field('name','text','name')}${field('email','email','email')}${field('brand','text','organization',false)}${field('location','text','address-level2',false)}</div></div>
     <div><h2>${f.service}</h2><div><select aria-label="${f.service}" required name="service"><option value="">—</option>${['branding','social','digital','editorial','other'].map(k=>`<option value="${data.contactTranslations.en[k]}">${f[k]}</option>`).join('')}</select>
     <label>${f.message}<textarea rows="4" name="message" maxlength="5000" required></textarea></label>
-    <p>${f.privacy}</p><button class="pill">${f.send} ↗</button><p role="status"></p></div></div></form>`
+    <p>${f.privacy}</p><button class="pill">${f.send}${arrow}</button><p role="status"></p></div></div></form>`
   page('/contact/',contact,`<div class="talk"><h1>${c.talk}.</h1></div><div class="addresses">
     <div>${start.toUpperCase()}<a href="mailto:${email}">${email}</a><a href="#brief">${f.message} ↓</a></div>
     <div>${rm.toUpperCase()}<p>${c.facts[1]}<br>${c.facts[2]}</p>${cv}</div>
-    <div>${contact.toUpperCase()}<a href="${wa}">${f.whatsapp} ↗</a><p>Español · Italiano · English</p></div>
+    <div>${contact.toUpperCase()}<a href="${wa}">${f.whatsapp}${arrow}</a><p>Español · Italiano · English</p></div>
     <div>${social}</div></div>${brief}`,{dark:true,description:f.intro})
 
   function demo(p){
@@ -160,7 +161,7 @@ for(const [n,lang] of languages.entries()){
     const note=large?t('Concept in Spanish with a demo form. This is not the firm’s official website.','Prototipo en español con formulario de prueba. El sitio oficial del estudio no está publicado aquí.','Concept in spagnolo con modulo dimostrativo. Il sito ufficiale dello studio non è pubblicato qui.'):
       p.i===6?t('Prototype in Spanish with sample data. No real transactions.','Prototipo en español con datos de ejemplo y sin transacciones reales.','Prototipo in spagnolo con dati di esempio, senza transazioni reali.'):
       t('Interactive fitness prototype in Spanish.','Prototipo interactivo de fitness en español.','Prototipo interattivo di fitness in spagnolo.')
-    return `<section id="demo" class="demo ${large?'desktop':'mobile'}"><div><h2>${t('Try the prototype','Probá el prototipo','Prova il prototipo')}</h2><p>${note}</p><a target="_blank" rel="noopener" class="pill" href="${src}">${t('Open demo','Abrir demo','Apri demo')} ↗</a></div>
+    return `<section id="demo" class="demo ${large?'desktop':'mobile'}"><div><h2>${t('Try the prototype','Probá el prototipo','Prova il prototipo')}</h2><p>${note}</p><a target="_blank" rel="noopener" class="pill" href="${src}">${t('Open demo','Abrir demo','Apri demo')}${arrow}</a></div>
     <div class="frame"><iframe src="${src}" title="${p.title} — Demo" lang="es" loading="lazy" ${p.i===4?'':'sandbox="allow-forms allow-scripts"'} referrerpolicy="no-referrer"></iframe></div></section>`
   }
   function caseStudy(p){
@@ -171,7 +172,7 @@ for(const [n,lang] of languages.entries()){
     const context=`<section class="context"><div><p>${esc(p.description)}</p><a href="#process" class="pill">${labels[0]} ↓</a></div>
     <dl><dt>${t('Sector','Sector','Settore')}</dt><dd>${p.sector}</dd><dt>${c.meta[2]}</dt><dd>${esc(p.services)}</dd>
     ${p.year?`<dt>${c.meta[1]}</dt><dd>${p.year.replace('Present',t('Present','Actualidad','Presente'))}</dd>`:''}
-    ${p.live&&!p.live.includes('behance')?`<dd><a href="${p.live}">${new URL(p.live).hostname} ↗</a></dd>`:''}</dl></section>`
+    ${p.live&&!p.live.includes('behance')?`<dd><a href="${p.live}">${new URL(p.live).hostname}${arrow}</a></dd>`:''}</dl></section>`
     const step=k=>`<section class="step" ${k===0?'id="process"':''}><h2>${labels[k+1]}</h2><p>${esc(process[k])}</p></section>`
     function figure(src,alt,caption='',wide=false){
       const label=p.title+' — '+alt, movie=src.endsWith('.mp4')
@@ -196,7 +197,7 @@ for(const [n,lang] of languages.entries()){
     else if(i===1||i===8||i===11) body=step(0)+boards+step(1)+communication+first+step(2)+last
     else if(i===2||i===7) body=step(0)+first+step(1)+communication+last+step(2)+boards
     else body=step(0)+communication+step(1)+first+last+step(2)+boards
-    const ending=`<section class="next">${image(next.cover)}<a href="${next.href}"><span>${next.title}</span><small>${launch} ↗</small></a><a href="${root}/work/">← ${work}</a></section>`
+    const ending=`<section class="next">${image(next.cover)}<a href="${next.href}"><span>${next.title}</span><small>${launch}${arrow}</small></a><a href="${root}/work/">← ${work}</a></section>`
     page(pathOf(p),p.title,`<article class="case">${[0,2,7,10,12].includes(i)?lead+intro:intro+lead}${context}${body}</article>`+ending,
       {description:p.description,pic:p.cover,extra:`<dialog aria-label="${esc(p.title)}"><button aria-label="${close}">×</button><img alt=""></dialog>`})
   }
