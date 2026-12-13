@@ -74,7 +74,7 @@ document.addEventListener('pointerover',e=>{
 addEventListener('blur',()=>body.classList.remove('mouse','press'))
 
 // Crossfade two film layers only after the replacement can play.
-const motion=$('#motion'), reel=$('[data-reel]'), loops=$('[data-loop]')
+const motion=$('#motion'), reel=$('[data-reel]'), loops=$$('[data-loop]')
 const playlist=reel?.dataset.reel.split('|')
 let paused=reduce.matches||navigator.connection?.saveData===true
 let active=reel, slide=0, timer, pending
