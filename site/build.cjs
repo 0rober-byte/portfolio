@@ -39,21 +39,25 @@ const page = (route,title,main,extra='',description=copy.en.hero) => {
   fs.writeFileSync(file,shell.replace(/{{(\w+)}}/g,(_,key)=>({title:esc(title),description:esc(description),discovery,header,main,footer,extra})[key]));
 };
 fs.mkdirSync(out,{recursive:true});
-for(const dir of ['assets','img','videos','projects/push-app/live']) fs.cpSync(dir,path.join(out,dir),{recursive:true});
+for(const dir of ['assets','img','videos','projects/push-app/live','projects/estudio-legal-sine/demo']) fs.cpSync(dir,path.join(out,dir),{recursive:true});
 fs.copyFileSync('projects/push-app/demo.html',path.join(out,'projects/push-app/demo.html'));
 require('./videos.cjs')(out);
 // Only pin the leading projects. New case studies follow in catalog order.
-const featured = ['gloow','red-mutual','buenos-aires-vending'];
+const featured = ['gloow','red-mutual','estudio-legal-sine','buenos-aires-vending'];
 const works = [...featured.map(slug=>projects.find(p=>p.slug===slug)), ...projects.filter(p=>!featured.includes(p.slug))];
 const href = p=>'/projects/'+p.slug+'/';
+function cover(p,lazy=true) {
+  const [width,height]=p.coverSize || [1254,1254];
+  return `<img src="${esc(p.cover)}" width="${width}" height="${height}"${lazy?' loading="lazy"':''} alt="">`;
+}
 function card(p,i) {
   const project = read('projects/'+p.slug+'/index.html');
   const intro = project.match(/<p class="lead"[^>]*>[^<]+<\/p>/)?.[0];
   if (!intro) throw Error('Missing project introduction: '+p.slug);
-  // Keep the landscape cover for projects whose only films are vertical.
+  // The cover and the optional hover film can have different proportions.
   const movie = project.match(/<video class="cover"[^>]+src="([^"]+\.mp4)"/i)?.[1];
   const preview = movie ? `<video muted playsinline loop preload="none" aria-hidden="true" data-preview="${esc(movie)}"></video>` : '';
-  return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art-slot"><div class="art"><img src="${p.cover}" ${i>1?'loading="lazy"':''} alt="">${preview}<span aria-hidden="true">↗</span></div></div></a>`;
+  return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art-slot"><div class="art">${cover(p,i>1)}${preview}</div></div></a>`;
 }
 const layouts = [['two','2 columns','2 columnas','2 colonne'],['three','3 columns','3 columnas','3 colonne'],['list','List','Lista','Elenco'],['fan','Fan','Abanico','Ventaglio']];
 page('','Robertino Marrazzo | Senior Graphic Designer',`<main id="content"><section class="splash"><div class="logo-stage"><div class="logo-field"><img class="brandmark" width="679" height="166" src="/assets/logos/Rob_negro.svg" alt="RobGD"><canvas aria-hidden="true"></canvas></div></div><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><div class="layouts"><button type="button" class="view-trigger" id="view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="view-options">${local('View','Vista','Vista')}<i aria-hidden="true"></i></button><div id="view-options" role="menu" aria-labelledby="view-trigger" hidden>${layouts.map(([id,...label])=>`<button type="button" role="menuitemradio" tabindex="-1" data-layout="${id}" aria-checked="${id==='two'}">${local(...label)}</button>`).join('')}</div></div></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`,'<script defer src="/assets/js/logo-field.js"></script>');
@@ -104,9 +108,18 @@ const fieldItems = Array.from({length:fieldSize}, (_,i) => {
 page('play','RobGD | Visual archive',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`,'<link rel="stylesheet" href="/assets/css/archive-lens.css"><script defer src="/assets/js/archive-lens.js"></script>');
 for(const [i,p] of works.entries()){
   const source = read('projects/'+p.slug+'/index.html');
-  const start = source.indexOf('<section class="intro">'), end = source.indexOf('<div class="project-nav">',start);
+  const start = source.search(/<section class="(?:sine-)?intro">/), end = source.indexOf('<div class="project-nav">',start);
   if(start<0||end<0) throw Error('Missing project structure: '+p.slug);
   let story=source.slice(start,end);
+  let demo='';
+  if(p.slug==='estudio-legal-sine') {
+    demo=story.match(/<section class="sine-demo"[\s\S]*?<\/section>/)?.[0];
+    if(!demo) throw Error('Missing Sine prototype');
+    story=story.replace(demo,'').replace('class="sine-intro"','class="intro"')
+      .replace(/<img class="sine-overview"[^>]+>/,'<section class="cover-wrap">$&</section>')
+      .replace('class="project-process sine-process"','class="project-process"')
+      .replace('class="gallery"','class="gallery editorial-grid"');
+  }
   const related=works[(i+1)%works.length];
   const heroEnd=story.indexOf('</section>');
   const intro=story.slice(0,heroEnd);
@@ -132,7 +145,7 @@ for(const [i,p] of works.entries()){
   const overview=steps[1]+(role?local(p.role.en,p.role.es,p.role.it,'p'):'');
   const narrative = [overview,steps[0],steps[2]].map((body,i)=>
     `<article class="process-step">${local(...headings[i],'h2')}${body}</article>`).join('');
-  const process = `<section class="project-process"><div class="process-grid">${narrative}</div></section>`;
+  const process = `<section class="project-process"><div class="process-grid">${narrative}</div>${demo}</section>`;
   story = story.replace(/<section class="project-process"[\s\S]*?<\/section>/, process)
     .replace('gallery case-four-up','gallery editorial-grid');
   const credits=`<section class="credits">
@@ -142,7 +155,7 @@ for(const [i,p] of works.entries()){
   </section>`;
   const next=`<a class="next" href="${href(related)}">
     <div>${fromCopy(t=>t.next)}<strong>${esc(related.title)} ↗</strong></div>
-    <img src="${esc(related.cover)}" loading="lazy" alt="">
+    ${cover(related)}
   </a>`;
   const description=intro.match(/<p class="lead"[^>]*>([^<]+)<\/p>/)?.[1] || p.services[0];
   page('projects/'+p.slug,p.title,`<main id="content" class="case"><div id="case-content">${story}${credits}${next}</div></main>`,`<meta property="og:image" content="${publicOrigin}${esc(p.cover)}"><link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>`,description);

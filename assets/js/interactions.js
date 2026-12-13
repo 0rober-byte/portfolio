@@ -300,8 +300,9 @@
     function syncClips() {
       const allowMotion = !document.hidden && !reduce.matches && !navigator.connection?.saveData;
       for (const clip of visibleClips) {
+        const hovered = fine.matches && grid.dataset.mode !== 'single' && clip.closest('.card').matches(':hover');
         const hiddenFanCard = clip.closest('.cards[data-mode=fan] .card:not([data-front])');
-        if (!allowMotion || hiddenFanCard) {
+        if (!allowMotion || hiddenFanCard || !hovered) {
           clip.pause();
           clip.removeAttribute('data-playing');
           continue;
@@ -313,16 +314,19 @@
     const observer = new IntersectionObserver(entries => {
       for (const {target, isIntersecting} of entries) {
         if (isIntersecting) visibleClips.add(target);
-        else { visibleClips.delete(target); target.pause(); }
+        else { visibleClips.delete(target); target.pause(); target.removeAttribute('data-playing'); }
       }
       syncClips();
     });
     for (const film of list('video[data-preview]')) {
-      film.addEventListener('playing', () => film.setAttribute('data-playing',''));
+      film.addEventListener('playing', () => { if (!film.paused) film.setAttribute('data-playing',''); });
+      film.closest('.card').addEventListener('pointerenter',syncClips);
+      film.closest('.card').addEventListener('pointerleave',syncClips);
       observer.observe(film);
     }
     document.addEventListener('visibilitychange', syncClips);
     reduce.addEventListener('change', syncClips);
+    fine.addEventListener('change', syncClips);
     grid?.addEventListener('rob:layout', syncClips);
     grid?.addEventListener('rob:front', syncClips);
   }

@@ -209,6 +209,7 @@
       "title": "Gallardo Montali",
       "client": "Gallardo Montali",
       "cover": "/assets/images/gallardo-montali/cover.webp",
+      "coverSize": [1377,1142],
       "category": [
         "MARKETING DESIGN / VISUAL COMMUNICATION",
         "DISEÑO DE MARKETING / COMUNICACIÓN VISUAL",
@@ -226,6 +227,7 @@
       "title": "Sin Querer Queriendo",
       "client": "Sin Querer Queriendo",
       "cover": "/assets/images/sin-querer-queriendo/cover.webp",
+      "coverSize": [1457,1080],
       "category": [
         "BRAND IDENTITY / RETAIL DESIGN / ART DIRECTION",
         "IDENTIDAD VISUAL / DISEÑO RETAIL / DIRECCIÓN DE ARTE",
@@ -235,6 +237,23 @@
         "Brand identity, environmental graphics, retail signage, packaging, print and digital communication.",
         "Identidad visual, gráfica ambiental, señalética comercial, packaging, comunicación impresa y digital.",
         "Identità visiva, grafica ambientale, segnaletica retail, packaging, comunicazione stampata e digitale."
+      ]
+    },
+    {
+      "slug": "estudio-legal-sine",
+      "title": "Estudio Legal Sine",
+      "client": "Estudio Legal Sine",
+      "cover": "/assets/images/estudio-legal-sine/cover-v9.webp",
+      "coverSize": [1350,1080],
+      "category": [
+        "DIGITAL BRANDING / UX/UI / WEB DESIGN",
+        "BRANDING DIGITAL / UX/UI / DISEÑO WEB",
+        "DIGITAL BRANDING / UX/UI / WEB DESIGN"
+      ],
+      "services": [
+        "Art direction, visual identity, responsive UX/UI and web development.",
+        "Dirección de arte, identidad visual, UX/UI responsive y desarrollo web.",
+        "Art direction, identità visiva, UX/UI responsive e sviluppo web."
       ]
     }
   ],
