@@ -160,7 +160,7 @@ for(const [n,lang] of languages.entries()){
     const note=large?t('Concept in Spanish with a demo form. This is not the firm’s official website.','Prototipo en español con formulario de prueba. El sitio oficial del estudio no está publicado aquí.','Concept in spagnolo con modulo dimostrativo. Il sito ufficiale dello studio non è pubblicato qui.'):
       p.i===6?t('Prototype in Spanish with sample data. No real transactions.','Prototipo en español con datos de ejemplo y sin transacciones reales.','Prototipo in spagnolo con dati di esempio, senza transazioni reali.'):
       t('Interactive fitness prototype in Spanish.','Prototipo interactivo de fitness en español.','Prototipo interattivo di fitness in spagnolo.')
-    return `<section class="demo ${large?'desktop':'mobile'}"><div><h2>${t('Try the prototype','Probá el prototipo','Prova il prototipo')}</h2><p>${note}</p><a target="_blank" rel="noopener" class="pill" href="${src}">${t('Open demo','Abrir demo','Apri demo')} ↗</a></div>
+    return `<section id="demo" class="demo ${large?'desktop':'mobile'}"><div><h2>${t('Try the prototype','Probá el prototipo','Prova il prototipo')}</h2><p>${note}</p><a target="_blank" rel="noopener" class="pill" href="${src}">${t('Open demo','Abrir demo','Apri demo')} ↗</a></div>
     <div class="frame"><iframe src="${src}" title="${p.title} — Demo" lang="es" loading="lazy" ${p.i===4?'':'sandbox="allow-forms allow-scripts"'} referrerpolicy="no-referrer"></iframe></div></section>`
   }
   function caseStudy(p){
@@ -222,3 +222,10 @@ for (const url of urlList) {
 }
 console.log(resources.size+' local destinations verified.')
 console.log(urlList.length+' pages generated.')
+
+// Non-indexed visual regression page for previews only.
+if(process.env.VERCEL_ENV==='preview'){
+  const samples=[['mi-cuenta',390],['estudio-legal-sine',375],['push-app',320]]
+  write('checks/index.html','<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prueba de prototipos</title><style>body{display:flex;gap:12px;background:#282828}iframe{border:none;flex:none}</style><body>'+
+    samples.map(([slug,width])=>'<iframe title="'+slug+'" width="'+width+'" height="844" src="/es/projects/'+slug+'/#demo"></iframe>').join('')+'</body></html>')
+}
