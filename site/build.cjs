@@ -88,6 +88,22 @@ const contact = read('site/contact.html').replace('Let’s work together',fromCo
 page('contact',`<main id="content">${contact}</main>`,`<script type="application/json" id="form-copy">${JSON.stringify(Object.fromEntries(langs.map(l=>[l,copy[l].contact])))}</script>`);
 const {archiveTiles,fieldItems}=require('./archive.cjs')({works,href,thumb,local,esc,squareUrl});
 page('play',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`,'<link rel="stylesheet" href="/assets/css/archive-lens.css"><script defer src="/assets/js/archive-lens.js"></script>');
+function moreWorks(index) {
+  const pair=[works[(index+1)%works.length],works[(index+works.length-1)%works.length]];
+  const cards=pair.map(p=>{
+    const name=esc(p.title);
+    return `<a class="more-work" href="${href(p)}">
+      <h3><span class="roll-window"><span class="roll-label" data-roll="${name}">${name}</span></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </h3>
+      <div class="more-image"><img src="/assets/thumbs/work-${p.slug}.webp" width="1152" height="720" alt="" loading="lazy" decoding="async"></div>
+    </a>`;
+  }).join('');
+  return `<section class="more-works" id="more-works" aria-labelledby="more-heading">
+    <h2 class="rule" id="more-heading" lang="en">More Works</h2>
+    <div class="more-grid">${cards}</div>
+  </section>`;
+}
 for(const [i,p] of works.entries()){
   const source = read('projects/'+p.slug+'/index.html');
   if (p.slug === 'mi-cuenta') {
@@ -96,10 +112,7 @@ for(const [i,p] of works.entries()){
     const end = source.indexOf('<div class="project-nav">', start);
     if (start < 0 || end < 0) throw Error('Missing Mi Cuenta project structure');
     const story = source.slice(start, end).replace('src="/projects/mi-cuenta/demo/"','src="/projects/mi-cuenta/demo/prototype.html"');
-    const related = works[(i+1)%works.length];
-    const next = `<a class="next" href="${href(related)}"><div>${fromCopy(t=>t.next)}<strong>${esc(related.title)} ↗</strong></div>${cover(related)}</a>`;
-
-    page('projects/'+p.slug,`<main id="content" class="case mi-case"><div id="case-content">${story}${next}</div></main>`,
+    page('projects/'+p.slug,`<main id="content" class="case mi-case"><div id="case-content">${story}${moreWorks(i)}</div></main>`,
       `<link rel="stylesheet" href="/assets/css/mi-cuenta-case.css"><script defer src="/assets/js/mi-cuenta-case.js"></script>`);
     continue;
   }
@@ -115,7 +128,6 @@ for(const [i,p] of works.entries()){
       .replace('class="project-process sine-process"','class="project-process"')
       .replace('class="gallery"','class="gallery editorial-grid"');
   }
-  const related=works[(i+1)%works.length];
   const heroEnd=story.indexOf('</section>');
   const intro=story.slice(0,heroEnd);
   const category=intro.match(/<div class="eyebrow"[^>]*>[^<]+<\/div>/)?.[0];
@@ -148,12 +160,7 @@ for(const [i,p] of works.entries()){
     ${p.year?`<div>${local('Year','Año','Anno','h3')}${Array.isArray(p.year)?local(...p.year,'p'):'<p>'+esc(p.year)+'</p>'}</div>`:''}
     <div>${local('Services','Servicios','Servizi','h3')}${local(...p.services,'p')}</div>
   </section>`;
-  const next=`<a class="next" href="${href(related)}">
-    <div>${fromCopy(t=>t.next)}<strong>${esc(related.title)} ↗</strong></div>
-    ${cover(related)}
-  </a>`;
-
-  page('projects/'+p.slug,`<main id="content" class="case"><div id="case-content">${story}${credits}${next}</div></main>`,`<link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>`);
+  page('projects/'+p.slug,`<main id="content" class="case"><div id="case-content">${story}${credits}${moreWorks(i)}</div></main>`,`<link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>`);
 }
 require('./demos.cjs')({production,out});
 const sitemap = path.join(out,'sitemap.xml');
@@ -193,8 +200,28 @@ async function makeThumbs() {
       .webp({quality:82}).toFile(path.join(out,dest));
   }
 }
+// The end-of-case links use landscape applications, independent of the square home grid.
+async function workPreview(p) {
+  const source={
+    'estudio-legal-sine':'/assets/images/estudio-legal-sine/main-v9.webp',
+    'gallardo-montali':'/assets/images/gallardo-montali/overview.webp',
+    'mi-cuenta':p.cover, 'push-app':p.cover, 'sin-querer-queriendo':p.cover
+  }[p.slug] || '/assets/images/digital-applications/'+p.slug+'.webp';
+  const width=1152,height=720;
+  const image=sharp(source.slice(1));
+  // Use only the storefront and the devices in these two landscape previews.
+  // Keep the full artboards for the other projects, including their edge labels.
+  const {width:srcW,height:srcH}=await image.metadata();
+  const scale=Math.min(width/srcW,height/srcH);
+  const framedWidth={'sin-querer-queriendo':width,'push-app':1024}[p.slug];
+  const w=framedWidth || Math.round(srcW*scale),h=framedWidth ? height : Math.round(srcH*scale);
+  const left=Math.floor((width-w)/2),top=Math.floor((height-h)/2);
+  await image.resize(w,h).extend({top,bottom:height-h-top,left,right:width-w-left,extendWith:top?'mirror':'copy'})
+    .webp({quality:85}).toFile(path.join(out,'assets/thumbs','work-'+p.slug+'.webp'));
+}
 async function buildImages() {
   for(const p of works.filter(p=>p.coverSize)) await squareCover(p,path.join(out,squareUrl(p)));
+  for(const p of works) await workPreview(p);
   await Promise.all([makeThumbs(),makeThumbs()]);
 }
 buildImages().then(()=>{

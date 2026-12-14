@@ -179,9 +179,26 @@
 .case .section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .credits { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(320px,100%),1fr)); gap: 32px; padding: 32px 0; }
 .credits h3 { margin-bottom: 12px; font-size: 24px; }
-.next { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid var(--line); padding: 26px 0; }
-.next img { width: 23%; height: auto; flex: none; object-fit: contain; }
-.next strong { display: block; font-size: clamp(24px,4vw,68px); line-height: 1.1; margin-top: 8px; }
+.more-works { border-top: 1px solid var(--line); }
+.more-works .rule { padding-block: 48px; }
+.more-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.more-work { display: grid; grid-template-rows: auto 1fr; gap: 16px; min-width: 0; }
+@supports (grid-template-rows: subgrid) {
+  .more-work { grid-row: span 2; grid-template-rows: subgrid; }
+}
+.more-work h3 {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 44px; line-height: 49px; letter-spacing: -.05em; align-self: end;
+}
+.more-work svg { width: 22px; height: 22px; flex: none; }
+.more-work .roll-label { display: block; line-height: inherit; overflow-wrap: anywhere; text-wrap: balance; }
+.more-work .roll-label::after { width: 100%; white-space: normal; text-wrap: balance; }
+.more-image { overflow: hidden; border-radius: 20px; aspect-ratio: 8 / 5; width: 100%; background: var(--wash); }
+.more-image img { width: 100%; height: 100%; object-fit: contain; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .more-image img { transition: transform .48s var(--glide); }
+  .more-work:is(:hover,:focus-visible) .more-image img { transform: scale(1.04); }
+}
 .case .gallery button { padding: 0; width: 100%; }
 .case .gallery img { border-radius: 6px; }
 /* Reserve space before lazy media decodes. Use the intrinsic ratio once available. */
@@ -250,7 +267,7 @@
   .mast nav > a { width: 100%; }
   .langs button { padding: 12px 10px; font-size: 14px; }
   .theme { margin-left: auto; }
-  .splash { padding: 20px 24px 60px; }
+  .splash { padding: 20px var(--gutter) 60px; }
   .logo-stage { margin-bottom: 40px; }
   .work-section { padding-top: 48px; padding-bottom: 70px; }
   .cards:is([data-mode=two],[data-mode=single]), .profile, .history, .bio .clients { grid-template-columns: minmax(0,1fr); }
@@ -315,10 +332,12 @@
   .credits > div { display: grid; grid-template-columns: 30% minmax(0,1fr); align-items: baseline; gap: 12px; border-top: 1px solid var(--line); padding-block: 16px; }
   .credits h3 { font-size: 17px; margin: 0; }
   .credits p { line-height: 1.45; }
-  .next { padding: 22px 0 0; }
-  .next > div { min-width: 0; }
-  .next strong { font-size: clamp(21px,6vw,32px); text-wrap: balance; overflow-wrap: anywhere; }
-  .next img { width: 30%; }
+  .more-works { margin-top: 48px; }
+  .more-works .rule { padding-block: 32px; }
+  .more-grid { grid-template-columns: minmax(0,1fr); row-gap: 48px; }
+  .more-work { grid-row: auto; grid-template-rows: auto auto; }
+  .more-work h3 { font-size: 32px; line-height: 36px; }
+  .more-work svg { width: 18px; height: 18px; }
 }
 @media(max-width:600px) {
   .services,.career-proof,.contact-layout { grid-template-columns: 1fr; }

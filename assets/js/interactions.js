@@ -91,7 +91,7 @@
       '.case .case-facts', '.case .eyebrow', '.case .cover-wrap', '.case .process-title', '.case .process-step',
       '.case .section-head', '.case .gallery figure', '.case .brand-kit h2', '.case .brand-kit figure',
       '.case .digital-brand-applications h2', '.case .digital-app-label', '.case .digital-brand-applications figure',
-      '.case .closing-inner', '.case .credits', '.case .next', '.case .push-phone-wrap'
+      '.case .closing-inner', '.case .credits', '.more-works .rule', '.more-work', '.case .push-phone-wrap'
     ].join(',');
     const pending = new Set();
     function show(el) {
@@ -339,7 +339,7 @@
   arrow.append(document.querySelector('.end-arrow svg').cloneNode(true));
   cursor.append(arrow);
   document.body.append(cursor);
-  const projects = '.card, .orbit a, .tile, .orbit [data-archive-item], .case .next, .case [data-source], .case .brand-kit figure a, .case .push-preview-link';
+  const projects = '.card, .orbit a, .tile, .orbit [data-archive-item], .more-work, .case [data-source], .case .brand-kit figure a, .case .push-preview-link';
   let x=0, y=0, px=0, py=0, frame=0, visible=false;
   function clearCursor() {
     visible=false;

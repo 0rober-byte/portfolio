@@ -43,7 +43,19 @@ for(const [i,prefix] of prefixes.entries()){
       }
       files.add(file);refs++;
     }
-    if(paths.includes(url)) next.set(url,html.match(/class="next" href="([^"]+)"/)[1]);
+    if(paths.includes(url)){
+      assert.doesNotMatch(html,/class="next"|>Next project<|>Proyecto siguiente<|>Progetto successivo</i);
+      const more=html.split('id="more-works"')[1]?.split('</section>')[0];
+      assert.ok(more?.includes('>More Works</h2>'),url);
+      const links=[...more.matchAll(/class="more-work" href="([^"]+)"/g)].map(m=>m[1]);
+      assert.equal(links.length,2,url);
+      assert.equal(new Set([url,...links]).size,3,url);
+      for(const path of links){
+        assert.ok(paths.includes(path),path);
+        assert.ok(more.includes('/assets/thumbs/work-'+path.split('/').at(-2)+'.webp'),path);
+      }
+      next.set(url,links[0]);
+    }
     if(url===prefix+'/'){
       for(const p of paths)assert.ok(html.includes('class="card" href="'+p+'"'),p);
       const covers=[...html.matchAll(/class="art"><img src="([^"]+)" srcset="([^" ]+) [^"]+"[^>]+width="(\d+)" height="(\d+)"/g)];
