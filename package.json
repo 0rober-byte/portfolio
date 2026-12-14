@@ -1,0 +1,11 @@
+{
+  "name": "robgd-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "node site/build.cjs",
+    "test": "node site/verify.cjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.5"
+  }
+}

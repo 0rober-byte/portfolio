@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {projects, copy} = require('./content.json');
 const production = process.env.VERCEL_ENV === 'production';
-const publicOrigin = 'https://robertinomarrazzo.vercel.app';
+const {publisher,origin:publicOrigin} = require('./pages.cjs');
 if (production && (process.env.VERCEL_PROJECT_ID !== 'prj_F4x5k7gqdV1RYVAmT1zXp14RhvW4' ||
     process.env.VERCEL_GIT_COMMIT_REF !== 'portfolio-v3')) {
   throw new Error('Production requires the portfolio project and portfolio-v3 branch.');
@@ -26,18 +26,7 @@ const footer = `<footer class="end">
   </div>
   <div class="legal">${fromCopy(t=>t.footer[3])}<a href="/"><img class="brandmark" src="/assets/logos/Rob_negro.svg" alt="RobGD"></a>${fromCopy(t=>t.footer[4])}</div>
 </footer>`;
-const shell = read('index.html');
-const routes = [];
-const page = (route,title,main,extra='',description=copy.en.hero) => {
-  const file=path.join(out,route,'index.html');
-  const url = publicOrigin + '/' + (route ? route+'/' : '');
-  routes.push(url);
-  const discovery = production
-    ? `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)} — RobGD"><meta property="og:description" content="${esc(description)}"><script defer src="/_vercel/insights/script.js"></script>`
-    : '<meta name="robots" content="noindex, nofollow">';
-  fs.mkdirSync(path.dirname(file),{recursive:true});
-  fs.writeFileSync(file,shell.replace(/{{(\w+)}}/g,(_,key)=>({title:esc(title),description:esc(description),discovery,header,main,footer,extra})[key]));
-};
+const {page,routes} = publisher({production,out,projects,copy,esc,shell:read('index.html'),header,footer});
 fs.mkdirSync(out,{recursive:true});
 for(const dir of ['assets','img','videos','projects/push-app/live','projects/estudio-legal-sine/demo','projects/mi-cuenta/demo']) fs.cpSync(dir,path.join(out,dir),{recursive:true});
 fs.copyFileSync('projects/push-app/demo.html',path.join(out,'projects/push-app/demo.html'));
@@ -46,9 +35,15 @@ require('./videos.cjs')(out);
 const featured = ['gloow','red-mutual','estudio-legal-sine','buenos-aires-vending'];
 const works = [...featured.map(slug=>projects.find(p=>p.slug===slug)), ...projects.filter(p=>!featured.includes(p.slug))];
 const href = p=>'/projects/'+p.slug+'/';
+const thumbnails = new Map();
+function thumb(url) {
+  if(!thumbnails.has(url)) thumbnails.set(url,'/assets/thumbs/'+path.basename(url).split('.')[0]+'-'+thumbnails.size+'.webp');
+  return thumbnails.get(url);
+}
 function cover(p,lazy=true) {
   const [width,height]=p.coverSize || [1254,1254];
-  return `<img src="${esc(p.cover)}" width="${width}" height="${height}"${lazy?' loading="lazy"':''} alt="">`;
+  const small=thumb(p.cover);
+  return `<img src="${esc(p.cover)}" srcset="${esc(small)} 520w, ${esc(p.cover)} ${width}w" sizes="(max-width:809px) calc(100vw - 40px), 46vw" width="${width}" height="${height}"${lazy?' loading="lazy"':''} decoding="async" alt="">`;
 }
 function card(p,i) {
   const project = read('projects/'+p.slug+'/index.html');
@@ -60,15 +55,23 @@ function card(p,i) {
   return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art-slot"><div class="art">${cover(p,i>1)}${preview}</div></div></a>`;
 }
 const layouts = [['two','2 columns','2 columnas','2 colonne'],['three','3 columns','3 columnas','3 colonne'],['list','List','Lista','Elenco'],['fan','Fan','Abanico','Ventaglio']];
-page('','Robertino Marrazzo | Senior Graphic Designer',`<main id="content"><section class="splash"><div class="logo-stage"><div class="logo-field"><img class="brandmark" width="679" height="166" src="/assets/logos/Rob_negro.svg" alt="RobGD"><canvas aria-hidden="true"></canvas></div></div><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><div class="layouts"><button type="button" class="view-trigger" id="view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="view-options">${local('View','Vista','Vista')}<i aria-hidden="true"></i></button><div id="view-options" role="menu" aria-labelledby="view-trigger" hidden>${layouts.map(([id,...label])=>`<button type="button" role="menuitemradio" tabindex="-1" data-layout="${id}" aria-checked="${id==='two'}">${local(...label)}</button>`).join('')}</div></div></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`,'<script defer src="/assets/js/logo-field.js"></script>');
+page('',`<main id="content"><section class="splash"><div class="logo-stage"><div class="logo-field"><img class="brandmark" width="679" height="166" src="/assets/logos/Rob_negro.svg" alt="RobGD"><canvas aria-hidden="true"></canvas></div></div><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><div class="layouts"><button type="button" class="view-trigger" id="view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="view-options">${local('View','Vista','Vista')}<i aria-hidden="true"></i></button><div id="view-options" role="menu" aria-labelledby="view-trigger" hidden>${layouts.map(([id,...label])=>`<button type="button" role="menuitemradio" tabindex="-1" data-layout="${id}" aria-checked="${id==='two'}">${local(...label)}</button>`).join('')}</div></div></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`,'<script defer src="/assets/js/logo-field.js"></script>');
 const resume = require('./resume.cjs')({local, fromCopy});
 const brands = read('site/brands.html').replace('Brands I’ve worked with',fromCopy(t=>t.brands)).replace('class="eyebrow"','class="rule"');
 const profileLinks = `<div class="profile-links"><h2>Robertino Marrazzo</h2>
-  <div>${social}<a id="cv" download href="/assets/cv/Robertino-Marrazzo-EN.pdf">${local('Resume','Descargar CV','Scarica CV')}</a></div>
+  <nav class="resume-index" aria-label="CV">
+    <a href="#experience">${local('Experience','Experiencia','Esperienza')}</a>
+    <a href="#education">${local('Education','Formación','Formazione')}</a>
+    <a href="#courses">${local('Courses','Cursos','Corsi')}</a>
+    <a href="#skills">${local('Skills','Competencias','Competenze')}</a>
+    <a href="#languages">${fromCopy(t=>t.facts[4])}</a>
+    <a href="#services">${fromCopy(t=>t.services[0])}</a>
+  </nav>
+  <div><a id="cv" download href="/assets/cv/Robertino-Marrazzo-EN.pdf">${local('One-page CV','CV de una página','CV di una pagina')}</a>${social}</div>
 </div>`;
-page('about','Robertino Marrazzo',`<main id="content" class="bio">
+page('about',`<main id="content" class="bio">
   <section class="profile">
-    <div class="portrait"><img src="/assets/images/Foto-2.webp" alt="Robertino Marrazzo"><img class="alternate" src="/assets/images/Foto-1.webp" alt=""></div>
+    <div class="portrait"><img fetchpriority="high" src="/assets/images/Foto-2.webp" alt="Robertino Marrazzo"><img class="alternate" src="/assets/images/Foto-1.webp" alt=""></div>
     <div class="profile-copy">
       <h1>${local('Hi!','¡Hola!','Ciao!')}</h1>
       ${[0,1,2].map(i=>fromCopy(t=>t.bio[i],'p')).join('')}
@@ -81,7 +84,7 @@ page('about','Robertino Marrazzo',`<main id="content" class="bio">
   ${brands}
 </main>`);
 const contact = read('site/contact.html').replace('Let’s work together',fromCopy(t=>t.cta[0])).replace('<h2>Have a project<br>in mind?</h2>',fromCopy(t=>t.cta[1].replace(/<br\s*\/?>/g,' '),'h1'));
-page('contact','Contact',`<main id="content">${contact}</main>`,`<script type="application/json" id="form-copy">${JSON.stringify(Object.fromEntries(langs.map(l=>[l,copy[l].contact])))}</script>`);
+page('contact',`<main id="content">${contact}</main>`,`<script type="application/json" id="form-copy">${JSON.stringify(Object.fromEntries(langs.map(l=>[l,copy[l].contact])))}</script>`);
 const groups = [
  ['print','Editorial','Editorial','Editoriale'],['logocolor','Identities','Identidades','Identità'],['logonegro','Wordmarks','Logotipos','Logotipi'],['social','Social','Redes','Social'],['ui','Interfaces','Interfaces','Interfacce']
 ];
@@ -90,7 +93,7 @@ const items = groups.flatMap(([key,...label])=>assets.filter(f=>f.includes(key))
 for(const f of fs.readdirSync('videos').filter(f=>f.endsWith('.mp4'))) items.push({url:'/videos/'+f,label:[f.replace(/^(Reel_|Video_)/,'').replace('.mp4','').toUpperCase()]});
 const archiveTiles=items.map(({url,label},i)=>{
   const name = l => esc((label[l] || label[0])+' '+(i+1));
-  const media = url.endsWith('mp4') ? `<span class="reel">▷</span><strong>${esc(label[0])}</strong>` : `<img src="${url}" alt="" loading="lazy">`;
+  const media = url.endsWith('mp4') ? `<span class="reel">▷</span><strong>${esc(label[0])}</strong>` : `<img src="${esc(thumb(url))}" alt="" loading="lazy" decoding="async">`;
   return `<button class="tile" data-source="${url}" aria-label="${name(0)}" data-label-en="${name(0)}" data-label-es="${name(1)}" data-label-it="${name(2)}">${media}</button>`;
 }).join('');
 const stills = items.filter(item=>!item.url.endsWith('.mp4'));
@@ -99,13 +102,13 @@ let workIndex = 0, stillIndex = 0;
 const fieldItems = Array.from({length:fieldSize}, (_,i) => {
   if(i === Math.round(workIndex * (fieldSize-1)/(works.length-1))) {
     const p = works[workIndex++];
-    return `<a href="${href(p)}" aria-label="${esc(p.title)}"><img src="${p.cover}" alt=""><span>${esc(p.title)}</span></a>`;
+    return `<a href="${href(p)}" aria-label="${esc(p.title)}"><img src="${esc(thumb(p.cover))}" decoding="async" alt=""><span>${esc(p.title)}</span></a>`;
   }
   const item = stills[Math.floor(stillIndex++ * stills.length / (fieldSize-works.length))];
   const label = item.label.map(s=>s+' '+(items.indexOf(item)+1));
-  return `<button type="button" data-archive-item="${esc(item.url)}"><img src="${esc(item.url)}" alt="">${local(...label)}</button>`;
+  return `<button type="button" data-archive-item="${esc(item.url)}"><img src="${esc(thumb(item.url))}" decoding="async" alt="">${local(...label)}</button>`;
 }).join('');
-page('play','RobGD | Visual archive',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`,'<link rel="stylesheet" href="/assets/css/archive-lens.css"><script defer src="/assets/js/archive-lens.js"></script>');
+page('play',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`,'<link rel="stylesheet" href="/assets/css/archive-lens.css"><script defer src="/assets/js/archive-lens.js"></script>');
 for(const [i,p] of works.entries()){
   const source = read('projects/'+p.slug+'/index.html');
   if (p.slug === 'mi-cuenta') {
@@ -113,12 +116,12 @@ for(const [i,p] of works.entries()){
     const start = source.indexOf('<section class="mi-intro"');
     const end = source.indexOf('<div class="project-nav">', start);
     if (start < 0 || end < 0) throw Error('Missing Mi Cuenta project structure');
-    const story = source.slice(start, end);
+    const story = source.slice(start, end).replace('src="/projects/mi-cuenta/demo/"','src="/projects/mi-cuenta/demo/prototype.html"');
     const related = works[(i+1)%works.length];
     const next = `<a class="next" href="${href(related)}"><div>${fromCopy(t=>t.next)}<strong>${esc(related.title)} ↗</strong></div>${cover(related)}</a>`;
-    const description = story.match(/<p class="lead"[^>]*>([^<]+)<\/p>/)?.[1];
-    page('projects/'+p.slug,p.title,`<main id="content" class="case mi-case"><div id="case-content">${story}${next}</div></main>`,
-      `<meta property="og:image" content="${publicOrigin}${esc(p.cover)}"><link rel="stylesheet" href="/assets/css/mi-cuenta-case.css"><script defer src="/assets/js/mi-cuenta-case.js"></script>`,description);
+
+    page('projects/'+p.slug,`<main id="content" class="case mi-case"><div id="case-content">${story}${next}</div></main>`,
+      `<link rel="stylesheet" href="/assets/css/mi-cuenta-case.css"><script defer src="/assets/js/mi-cuenta-case.js"></script>`);
     continue;
   }
   const start = source.search(/<section class="(?:sine-)?intro">/), end = source.indexOf('<div class="project-nav">',start);
@@ -170,12 +173,25 @@ for(const [i,p] of works.entries()){
     <div>${fromCopy(t=>t.next)}<strong>${esc(related.title)} ↗</strong></div>
     ${cover(related)}
   </a>`;
-  const description=intro.match(/<p class="lead"[^>]*>([^<]+)<\/p>/)?.[1] || p.services[0];
-  page('projects/'+p.slug,p.title,`<main id="content" class="case"><div id="case-content">${story}${credits}${next}</div></main>`,`<meta property="og:image" content="${publicOrigin}${esc(p.cover)}"><link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>`,description);
+
+  page('projects/'+p.slug,`<main id="content" class="case"><div id="case-content">${story}${credits}${next}</div></main>`,`<link rel="stylesheet" href="/assets/css/motion.css"><script defer src="/assets/js/motion.js"></script>`);
 }
+require('./demos.cjs')({production,out});
 const sitemap = path.join(out,'sitemap.xml');
 if (production) {
   fs.writeFileSync(sitemap, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(url=>'<url><loc>'+url+'</loc></url>').join('\n')}\n</urlset>\n`);
 } else if (fs.existsSync(sitemap)) fs.unlinkSync(sitemap);
 fs.writeFileSync(path.join(out,'robots.txt'),production ? 'User-agent: *\nAllow: /\nSitemap: '+publicOrigin+'/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n');
-console.log('Built home, archive, profile, contact and '+projects.length+' project pages.');
+// Keep originals for the viewer. Limit concurrent decodes on small builders.
+const sharp = require('sharp');
+fs.mkdirSync(path.join(out,'assets/thumbs'),{recursive:true});
+const queue=thumbnails.entries();
+async function makeThumbs() {
+  for(const [src,dest] of queue){
+    await sharp(src.slice(1)).autoOrient().resize({width:520,height:520,fit:'inside',withoutEnlargement:true})
+      .webp({quality:82}).toFile(path.join(out,dest));
+  }
+}
+Promise.all([makeThumbs(),makeThumbs()]).then(()=>{
+  console.log('Built '+routes.length+' pages in three languages, '+projects.length+' projects, '+thumbnails.size+' thumbnails.');
+}).catch(error=>{console.error(error);process.exitCode=1;});

@@ -228,7 +228,7 @@
   }
   function update(){
     if(modalGallery&&title)render(modalGallery,titleToSlug[title.textContent.trim()]);
-    if(directGallery){const slug=location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1];render(directGallery,slug);}
+    if(directGallery){const slug=location.pathname.match(/^\/(?:(?:es|it)\/)?projects\/([^/]+)\/?$/)?.[1];render(directGallery,slug);}
   }
   update();
   const observer=new MutationObserver(update);
@@ -415,7 +415,7 @@
  }
  function update(){
    if(title&&modalGallery)render(modalGallery,slugByTitle[title.textContent.trim()]);
-   if(directGallery)render(directGallery,location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1]);
+   if(directGallery)render(directGallery,location.pathname.match(/^\/(?:(?:es|it)\/)?projects\/([^/]+)\/?$/)?.[1]);
  }
  update();
  const observer=new MutationObserver(update);
@@ -470,7 +470,7 @@
  `;
  document.head.append(css);
  const modalTitle=document.getElementById('case-title'),modalGallery=document.getElementById('case-gallery');
- const direct=location.pathname.match(/^\/projects\/push-app\/?$/);
+ const direct=location.pathname.match(/^\/(?:(?:es|it)\/)?projects\/push-app\/?$/);
  function phone(hero,active,lang){
    if(!hero)return;
    const process=modalTitle?document.getElementById('case-process'):document.querySelector('#case-content .project-process');

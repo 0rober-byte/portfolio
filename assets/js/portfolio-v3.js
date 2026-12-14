@@ -14,20 +14,50 @@ const form=one('#contact-form');
 function eventMetric(name,data) {
   if(typeof window.va==='function') window.va('event',{name,data});
 }
-const projectPath=location.pathname.match(/^\/projects\/([^/]+)\/(?:index\.html)?$/);
+const pageCopy=JSON.parse(one('#page-copy').textContent);
+const pagePath=location.pathname.replace(/^\/(es|it)(?=\/|$)/,'')||'/';
+const projectPath=pagePath.match(/^\/projects\/([^/]+)(?:\/(?:index\.html)?)?$/);
 if(projectPath) eventMetric('Project Opened',{project:projectPath[1]});
 document.addEventListener('click',e=>{
   const link=e.target.closest('a[href]');
   if(!link)return;
   if(link.id==='cv') eventMetric('CV Download',{language:document.documentElement.lang});
   const method=link.protocol==='mailto:'?'Email':link.hostname==='wa.me'?'WhatsApp':null;
-  if(method)eventMetric('Contact Click',{method,source:projectPath?'project_page':form?'contact':'homepage'});
+  const source=projectPath?'project_page':pagePath.split('/')[1]||'homepage';
+  if(method)eventMetric('Contact Click',{method,source});
+  else if(link.origin!==location.origin && link.protocol==='https:')eventMetric('Outbound Link',{site:link.hostname,source});
+  if(projectPath&&link.matches('.push-preview-link,.sine-demo-meta a'))eventMetric('Prototype Interaction',{project:projectPath[1],action:'open_demo'});
 },{capture:true});
 let statusKey='';
-let lang=get('language');
+let lang=document.documentElement.lang;
+function updateLocaleLinks() {
+  const prefix=lang==='en'?'':'/'+lang;
+  for(const a of all('a[href^="/"]')){
+    const base=a.pathname.replace(/^\/(es|it)\//,'/');
+    if(/^\/(?:about\/|contact\/|play\/|projects\/[\w-]+\/)?$/.test(base)){
+      a.setAttribute('href',prefix+base+a.search+a.hash);
+    }
+  }
+  const {title,description,url}=pageCopy[lang];
+  document.title=title;
+  one('meta[name=description]').content=description;
+  const canonical=one('link[rel=canonical]');
+  if(canonical){
+    canonical.href=url;
+    for (const [key,value] of Object.entries({title,description,url})) one('meta[property="og:'+key+'"]').content=value;
+    const ld=one('script[type="application/ld+json"]');
+    const data=JSON.parse(ld.textContent);
+    Object.assign(data,{name:title,description,inLanguage:lang,url});
+    ld.textContent=JSON.stringify(data);
+  }
+  const target=new URL(url).pathname;
+  if(location.pathname!==target)history.replaceState(history.state,'',target+location.search+location.hash);
+}
 function renderLanguage(value) {
+  const previous=document.documentElement.lang;
   lang=Object.hasOwn(strings,value)?value:'en';
   document.documentElement.lang=lang;
+  if(previous!==lang)updateLocaleLinks();
   all('[data-es][data-it]').forEach(el=>{
     el.dataset.en??=el.textContent;
     el.textContent=el.dataset[lang];
@@ -35,11 +65,13 @@ function renderLanguage(value) {
   all('[data-ui]').forEach(el=>{if(strings[lang][el.dataset.ui]) el.textContent=strings[lang][el.dataset.ui]});
   all('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.lang===lang));
   all('[data-label-en]').forEach(el=>el.setAttribute('aria-label',el.getAttribute('data-label-'+lang)));
+  all('img[data-alt-en]').forEach(img=>img.alt=img.getAttribute('data-alt-'+lang));
   one('.menu-key').textContent=strings[lang].menu;
   one('.theme').setAttribute('aria-label',strings[lang].theme);
   if(one('#cv')) one('#cv').href='/assets/cv/Robertino-Marrazzo-'+lang.toUpperCase()+'.pdf';
   if(form){
     const labels=formCopy[lang];
+    form.setAttribute('aria-label',({en:'Project inquiry',es:'Consulta de proyecto',it:'Richiesta di progetto'})[lang]);
     all('[data-contact-placeholder]').forEach(el=>{el.placeholder=labels[el.dataset.contactPlaceholder];el.setAttribute('aria-label',el.placeholder)});
     all('[data-contact-text]').forEach(el=>{el.textContent=labels[el.dataset.contactText]||''});
     one('[data-contact-select]').setAttribute('aria-label',labels.service);
@@ -52,7 +84,7 @@ function setTheme(dark) {
   one('.theme').setAttribute('aria-pressed',String(dark));
   all('.brandmark').forEach(el=>el.src='/assets/logos/Rob_'+(dark?'blanco':'negro')+'.svg');
 }
-renderLanguage(lang);setTheme(get('theme')==='dark');
+renderLanguage(location.pathname==='/'?get('language')||lang:lang);setTheme(get('theme')==='dark');
 all('[data-lang]').forEach(button=>button.onclick=()=>{renderLanguage(button.dataset.lang);save('language',lang)});
 one('.theme').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';setTheme(dark);save('theme',dark?'dark':'light')};
 const menu=one('.menu-key'),nav=one('#primary');
@@ -164,9 +196,10 @@ if(form)form.addEventListener('submit',async e=>{
     form.reset();report('success');eventMetric('Contact Form Submitted');
   }catch{report('error')}finally{submit.disabled=false}
 });
-if(location.pathname==='/'){
-  const legacy={about:'/about/',services:'/about/#services',contact:'/contact/',work:'/#works',experience:'/about/#experience',brands:'/about/#brands'};
+if(pagePath==='/'){
+  const prefix=lang==='en'?'':'/'+lang;
+  const legacy={about:'/about/',services:'/about/#services',contact:'/contact/',work:'/#works',experience:'/about/#experience',brands:'/about/#brands',education:'/about/#education',courses:'/about/#courses'};
   const hash=location.hash.slice(1);
-  if(legacy[hash])location.replace(legacy[hash]);
-  else if(hash.startsWith('project-')){const link=all('.card').find(el=>el.pathname==='/projects/'+hash.slice(8)+'/');if(link)location.replace(link.href)}
+  if(Object.hasOwn(legacy,hash))location.replace(prefix+legacy[hash]);
+  else if(hash.startsWith('project-')){const link=all('.card').find(el=>el.pathname===prefix+'/projects/'+hash.slice(8)+'/');if(link)location.replace(link.href)}
 }
