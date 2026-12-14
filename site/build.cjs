@@ -39,7 +39,7 @@ const page = (route,title,main,extra='',description=copy.en.hero) => {
   fs.writeFileSync(file,shell.replace(/{{(\w+)}}/g,(_,key)=>({title:esc(title),description:esc(description),discovery,header,main,footer,extra})[key]));
 };
 fs.mkdirSync(out,{recursive:true});
-for(const dir of ['assets','img','videos','projects/push-app/live','projects/estudio-legal-sine/demo']) fs.cpSync(dir,path.join(out,dir),{recursive:true});
+for(const dir of ['assets','img','videos','projects/push-app/live','projects/estudio-legal-sine/demo','projects/mi-cuenta/demo']) fs.cpSync(dir,path.join(out,dir),{recursive:true});
 fs.copyFileSync('projects/push-app/demo.html',path.join(out,'projects/push-app/demo.html'));
 require('./videos.cjs')(out);
 // Only pin the leading projects. New case studies follow in catalog order.
@@ -108,6 +108,19 @@ const fieldItems = Array.from({length:fieldSize}, (_,i) => {
 page('play','RobGD | Visual archive',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`,'<link rel="stylesheet" href="/assets/css/archive-lens.css"><script defer src="/assets/js/archive-lens.js"></script>');
 for(const [i,p] of works.entries()){
   const source = read('projects/'+p.slug+'/index.html');
+  if (p.slug === 'mi-cuenta') {
+    // The existing product case keeps its interactive hero and three plates.
+    const start = source.indexOf('<section class="mi-intro"');
+    const end = source.indexOf('<div class="project-nav">', start);
+    if (start < 0 || end < 0) throw Error('Missing Mi Cuenta project structure');
+    const story = source.slice(start, end);
+    const related = works[(i+1)%works.length];
+    const next = `<a class="next" href="${href(related)}"><div>${fromCopy(t=>t.next)}<strong>${esc(related.title)} ↗</strong></div>${cover(related)}</a>`;
+    const description = story.match(/<p class="lead"[^>]*>([^<]+)<\/p>/)?.[1];
+    page('projects/'+p.slug,p.title,`<main id="content" class="case mi-case"><div id="case-content">${story}${next}</div></main>`,
+      `<meta property="og:image" content="${publicOrigin}${esc(p.cover)}"><link rel="stylesheet" href="/assets/css/mi-cuenta-case.css"><script defer src="/assets/js/mi-cuenta-case.js"></script>`,description);
+    continue;
+  }
   const start = source.search(/<section class="(?:sine-)?intro">/), end = source.indexOf('<div class="project-nav">',start);
   if(start<0||end<0) throw Error('Missing project structure: '+p.slug);
   let story=source.slice(start,end);

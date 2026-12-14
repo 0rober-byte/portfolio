@@ -116,6 +116,26 @@
       "client": "Red Mutual"
     },
     {
+      "slug": "mi-cuenta",
+      "title": "Mi Cuenta · Red Mutual",
+      "client": "Red Mutual",
+      "cover": "/assets/images/mi-cuenta/cover-v3.webp",
+      "coverSize": [
+        1350,
+        1000
+      ],
+      "category": [
+        "UX/UI · DIGITAL PRODUCT DESIGN",
+        "UX/UI · DISEÑO DE PRODUCTO DIGITAL",
+        "UX/UI · DESIGN DI PRODOTTO DIGITALE"
+      ],
+      "services": [
+        "Mobile UX/UI, visual identity and design system",
+        "UX/UI móvil, identidad visual y sistema de diseño",
+        "UX/UI mobile, identità visiva e design system"
+      ]
+    },
+    {
       "slug": "nicanor",
       "title": "Nicanor",
       "cover": "/assets/images/covers/nicanor.webp",
