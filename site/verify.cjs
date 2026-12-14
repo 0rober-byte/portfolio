@@ -44,7 +44,30 @@ for(const [i,prefix] of prefixes.entries()){
       files.add(file);refs++;
     }
     if(paths.includes(url)) next.set(url,html.match(/class="next" href="([^"]+)"/)[1]);
-    if(url===prefix+'/')for(const p of paths)assert.ok(html.includes('class="card" href="'+p+'"'),p);
+    if(url===prefix+'/'){
+      for(const p of paths)assert.ok(html.includes('class="card" href="'+p+'"'),p);
+      const covers=[...html.matchAll(/class="art"><img src="([^"]+)" srcset="([^" ]+) [^"]+"[^>]+width="(\d+)" height="(\d+)"/g)];
+      assert.equal(covers.length,projects.length,url);
+      for(const [,src,small,w,h] of covers){
+        assert.equal(w,h,src);
+        assert.ok(fs.existsSync('dist'+small),small);
+      }
+    }
+    if(url===prefix+'/play/'){
+      const field=html.split('<div class="orbit">')[1].split('</div>')[0];
+      const wall=html.split('<div class="tiles">')[1].split('</div>')[0];
+      assert.equal(field.match(/<img /g)?.length,49,url);
+      for(const group of [field,wall]){
+        assert.doesNotMatch(group,/logocolor|logonegro|▷|class="reel"/i);
+        const thumbnails=[...group.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
+        assert.equal(new Set(thumbnails).size,group.match(/<(?:a|button) /g)?.length,url);
+        const ids=[...group.matchAll(/href="https:\/\/www\.behance\.net\/gallery\/(\d+)\//g)].map(m=>m[1]);
+        assert.equal(new Set(ids).size,21,url);
+        for(const p of paths)assert.ok(group.includes('href="'+p+'"'),p);
+      }
+      for(const [,src] of field.matchAll(/data-archive-item="([^"]+)"/g))assert.ok(wall.includes('data-source="'+src+'"'),src);
+      for(const name of fs.readdirSync('videos').filter(f=>f.endsWith('.mp4')))assert.ok(wall.includes('data-source="/videos/'+name+'"'),name);
+    }
     if(url===prefix+'/about/'){
       for(const [id,count] of [['experience',18],['education',2],['courses',15]]){
         const body=html.split('<section id="'+id+'"')[1].split('</section>')[0];

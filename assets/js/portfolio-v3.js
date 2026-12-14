@@ -165,6 +165,9 @@ if(mediaButtons.length){
   function show(n){
     index=(n+mediaButtons.length)%mediaButtons.length;
     const button=mediaButtons[index],src=button.dataset.source,isVideo=/\.mp4$/i.test(src);
+    if(button.classList.contains('tile')){
+      eventMetric('Archive Preview',{item:src.split('/').pop(),type:isVideo?'video':'image'});
+    }
     const name=button.querySelector('img')?.alt||button.getAttribute('aria-label')||'RobGD';
     const media=document.createElement(isVideo?'video':'img');media.src=src;
     if(isVideo){media.controls=true;media.playsInline=true}else{media.alt=name}

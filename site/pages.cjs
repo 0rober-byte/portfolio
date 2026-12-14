@@ -22,9 +22,9 @@ const descriptions = {
     'Il mio percorso dal 2004 tra Argentina e Italia, la laurea in Design della Comunicazione Visiva alla UNL, i corsi, le competenze e il CV da scaricare.'
   ],
   play: [
-    'Explore the RobGD visual archive of logos, print design, interfaces, social media graphics and motion studies by Robertino Marrazzo.',
-    'Explorá el archivo visual de RobGD con logotipos, piezas editoriales, interfaces, diseños para redes sociales y animaciones de Robertino Marrazzo.',
-    'Esplora l’archivio visivo RobGD di Robertino Marrazzo con loghi, grafica editoriale, interfacce, contenuti social e animazioni.'
+    'Explore the RobGD visual archive with branding, print design, UX/UI and motion projects from Robertino Marrazzo’s portfolio and Behance.',
+    'Explorá el archivo visual de RobGD con proyectos de identidad, diseño editorial, UX/UI y animación del portfolio y Behance de Robertino Marrazzo.',
+    'Esplora l’archivio visivo RobGD di Robertino Marrazzo con progetti di identità visiva, grafica editoriale, UX/UI e animazione dal portfolio e da Behance.'
   ],
   contact: [
     'Contact Robertino Marrazzo about brand identity, editorial design, websites or UX/UI. Based in Messina, Italy and available for remote projects worldwide.',

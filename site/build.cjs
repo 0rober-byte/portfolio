@@ -40,10 +40,11 @@ function thumb(url) {
   if(!thumbnails.has(url)) thumbnails.set(url,'/assets/thumbs/'+path.basename(url).split('.')[0]+'-'+thumbnails.size+'.webp');
   return thumbnails.get(url);
 }
+const squareUrl=p=>p.coverSize ? '/assets/thumbs/square-'+p.slug+'.webp' : p.cover;
 function cover(p,lazy=true) {
-  const [width,height]=p.coverSize || [1254,1254];
-  const small=thumb(p.cover);
-  return `<img src="${esc(p.cover)}" srcset="${esc(small)} 520w, ${esc(p.cover)} ${width}w" sizes="(max-width:809px) calc(100vw - 40px), 46vw" width="${width}" height="${height}"${lazy?' loading="lazy"':''} decoding="async" alt="">`;
+  const width=p.coverSize?.[0] || 1254;
+  const url=squareUrl(p),small=thumb(url);
+  return `<img src="${esc(url)}" srcset="${esc(small)} 520w, ${esc(url)} ${width}w" sizes="(max-width:809px) calc(100vw - 40px), 46vw" width="${width}" height="${width}"${lazy?' loading="lazy"':''} decoding="async" alt="">`;
 }
 function card(p,i) {
   const project = read('projects/'+p.slug+'/index.html');
@@ -85,29 +86,7 @@ page('about',`<main id="content" class="bio">
 </main>`);
 const contact = read('site/contact.html').replace('Let’s work together',fromCopy(t=>t.cta[0])).replace('<h2>Have a project<br>in mind?</h2>',fromCopy(t=>t.cta[1].replace(/<br\s*\/?>/g,' '),'h1'));
 page('contact',`<main id="content">${contact}</main>`,`<script type="application/json" id="form-copy">${JSON.stringify(Object.fromEntries(langs.map(l=>[l,copy[l].contact])))}</script>`);
-const groups = [
- ['print','Editorial','Editorial','Editoriale'],['logocolor','Identities','Identidades','Identità'],['logonegro','Wordmarks','Logotipos','Logotipi'],['social','Social','Redes','Social'],['ui','Interfaces','Interfaces','Interfacce']
-];
-const assets = fs.readdirSync('img').filter(f=>/\.(jpg|png)$/i.test(f));
-const items = groups.flatMap(([key,...label])=>assets.filter(f=>f.includes(key)).map(f=>({url:'/img/'+f,label})));
-for(const f of fs.readdirSync('videos').filter(f=>f.endsWith('.mp4'))) items.push({url:'/videos/'+f,label:[f.replace(/^(Reel_|Video_)/,'').replace('.mp4','').toUpperCase()]});
-const archiveTiles=items.map(({url,label},i)=>{
-  const name = l => esc((label[l] || label[0])+' '+(i+1));
-  const media = url.endsWith('mp4') ? `<span class="reel">▷</span><strong>${esc(label[0])}</strong>` : `<img src="${esc(thumb(url))}" alt="" loading="lazy" decoding="async">`;
-  return `<button class="tile" data-source="${url}" aria-label="${name(0)}" data-label-en="${name(0)}" data-label-es="${name(1)}" data-label-it="${name(2)}">${media}</button>`;
-}).join('');
-const stills = items.filter(item=>!item.url.endsWith('.mp4'));
-const fieldSize = Math.max(49,works.length*2);
-let workIndex = 0, stillIndex = 0;
-const fieldItems = Array.from({length:fieldSize}, (_,i) => {
-  if(i === Math.round(workIndex * (fieldSize-1)/(works.length-1))) {
-    const p = works[workIndex++];
-    return `<a href="${href(p)}" aria-label="${esc(p.title)}"><img src="${esc(thumb(p.cover))}" decoding="async" alt=""><span>${esc(p.title)}</span></a>`;
-  }
-  const item = stills[Math.floor(stillIndex++ * stills.length / (fieldSize-works.length))];
-  const label = item.label.map(s=>s+' '+(items.indexOf(item)+1));
-  return `<button type="button" data-archive-item="${esc(item.url)}"><img src="${esc(thumb(item.url))}" decoding="async" alt="">${local(...label)}</button>`;
-}).join('');
+const {archiveTiles,fieldItems}=require('./archive.cjs')({works,href,thumb,local,esc,squareUrl});
 page('play',`<main id="content"><div class="field"><div class="orbit">${fieldItems}</div></div><section class="archive"><h1 class="rule">${archive}</h1><div class="tiles">${archiveTiles}</div></section></main>`,'<link rel="stylesheet" href="/assets/css/archive-lens.css"><script defer src="/assets/js/archive-lens.js"></script>');
 for(const [i,p] of works.entries()){
   const source = read('projects/'+p.slug+'/index.html');
@@ -186,12 +165,38 @@ fs.writeFileSync(path.join(out,'robots.txt'),production ? 'User-agent: *\nAllow:
 const sharp = require('sharp');
 fs.mkdirSync(path.join(out,'assets/thumbs'),{recursive:true});
 const queue=thumbnails.entries();
+async function squareCover(p,dest) {
+  const [width,height]=p.coverSize;
+  const top=Math.round((width-height)*(p.slug==='sin-querer-queriendo'?0.27:0.5));
+  const bottom=width-height-top;
+  // Extend only the surrounding surface. Keep every pixel of the layout in frame.
+  const source=sharp(p.cover.slice(1));
+  const edge=async (y,depth,padding)=>source.clone()
+    .extract({left:0,top:y,width,height:depth}).flip()
+    .resize(width,padding,{fit:'fill'}).blur(1.6).png().toBuffer();
+  // Background-only strips, measured in source pixels from the top and bottom.
+  const [a,b]={
+    'estudio-legal-sine':[78,36],
+    'mi-cuenta':[45,44],
+    'gallardo-montali':[36,67],
+    'sin-querer-queriendo':[56,94]
+  }[p.slug] || [Math.min(top,30),Math.min(bottom,30)];
+  const upper=await edge(0,a,top);
+  const lower=await edge(height-b,b,bottom);
+  await source.extend({top,bottom,left:0,right:0})
+    .composite([{input:upper,top:0,left:0},{input:lower,top:top+height,left:0}])
+    .webp({quality:92}).toFile(dest);
+}
 async function makeThumbs() {
   for(const [src,dest] of queue){
-    await sharp(src.slice(1)).autoOrient().resize({width:520,height:520,fit:'inside',withoutEnlargement:true})
+    await sharp(path.join(out,src)).autoOrient().resize({width:520,height:520,fit:'inside',withoutEnlargement:true})
       .webp({quality:82}).toFile(path.join(out,dest));
   }
 }
-Promise.all([makeThumbs(),makeThumbs()]).then(()=>{
+async function buildImages() {
+  for(const p of works.filter(p=>p.coverSize)) await squareCover(p,path.join(out,squareUrl(p)));
+  await Promise.all([makeThumbs(),makeThumbs()]);
+}
+buildImages().then(()=>{
   console.log('Built '+routes.length+' pages in three languages, '+projects.length+' projects, '+thumbnails.size+' thumbnails.');
 }).catch(error=>{console.error(error);process.exitCode=1;});
