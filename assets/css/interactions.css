@@ -43,7 +43,6 @@ body { font-optical-sizing: none; }
   .mast nav > a { font: 500 28px/1.3 var(--display-font); letter-spacing: -.04em; }
   .splash h1 { font-size: 32px; line-height: 1.3; }
   .layouts { display:none; }
-  .cards:is([data-mode=two],[data-mode=single]) { grid-template-columns: minmax(0,1fr); }
 }
 @media (hover:none), (max-width:809px), (prefers-reduced-motion:reduce) {
   .logo-field[data-painted] img { opacity: 1; }
