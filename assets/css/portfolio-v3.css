@@ -239,10 +239,12 @@
 @media (max-width: 809px) {
   :root { --gutter: 20px; }
   .mast { padding-inline: 24px 12px; }
-  .menu-key { display: grid; justify-items: center; align-content: center; gap: 8px; font-size: 0; width: 44px; height: 44px; padding: 0; }
-  .menu-key::before, .menu-key::after { content: ''; width: 22px; height: 1.5px; background: currentColor; transition: transform .3s var(--glide); }
-  .menu-key[aria-expanded=true]::before { transform: translateY(4.75px) rotate(45deg); }
-  .menu-key[aria-expanded=true]::after { transform: translateY(-4.75px) rotate(-45deg); }
+  .menu-key { display: block; position: relative; flex: 0 0 44px; font-size: 0; width: 44px; height: 44px; padding: 0; }
+  .menu-key::before, .menu-key::after { content: ''; position: absolute; top: 50%; left: 50%; width: 22px; height: 1.5px; background: currentColor; transform-origin: center; transition: transform .3s var(--glide); }
+  .menu-key::before { transform: translate(-50%, calc(-50% - 4.75px)); }
+  .menu-key::after { transform: translate(-50%, calc(-50% + 4.75px)); }
+  .menu-key[aria-expanded=true]::before { transform: translate(-50%, -50%) rotate(45deg); }
+  .menu-key[aria-expanded=true]::after { transform: translate(-50%, -50%) rotate(-45deg); }
   .mast nav { display: none; position: absolute; top: 100%; inset-inline: 0; padding: 24px; background: var(--wash); border-bottom: 1px solid var(--line); gap: 18px; flex-wrap: wrap; }
   .mast nav.open { display: flex; }
   .mast nav > a { width: 100%; }
