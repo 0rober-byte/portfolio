@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {execFileSync} from 'node:child_process'
 import data from './content.json' with {type:'json'}
+import {wordmark, digitalMark, microMark, favicon, studioDescriptor} from './brand.mjs'
 
 // The existing media pipeline verifies and assembles the three split MP4 files.
 const local = process.argv.includes('--local')
@@ -13,6 +14,7 @@ const write = (route,body) => {
   fs.writeFileSync(file,body)
 }
 for (const file of ['style.css','client.js']) write(file,fs.readFileSync('v4/'+file))
+write('favicon.svg',favicon)
 // Keep the isolated demos inside their host even with independent browser zoom.
 if (!local) for(const slug of ['mi-cuenta','estudio-legal-sine']){
   const route='projects/'+slug+'/demo/index.html'
@@ -69,12 +71,13 @@ const sectors=[
  ['Education','Educación','Istruzione'],['Road safety','Seguridad vial','Sicurezza stradale']
 ]
 const arrow='<svg aria-hidden="true" style="display:inline-block;width:.92em;height:.92em;margin-left:.32em;vertical-align:-.05em;flex:none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18 18 2M3 2h15v15"/></svg>'
-const wordmark=`<svg class="name" viewBox="0 0 1200 100" aria-hidden="true"><text x="0" y="92" textLength="1200" lengthAdjust="spacingAndGlyphs">${rm.toUpperCase()}</text></svg>`
+
 const image=(src,alt='',priority=false)=>`<img src="${asset(src)}" alt="${esc(alt)}" decoding="async" ${priority?'fetchpriority="high"':'loading="lazy"'}>`
 const urlList=[]
 for(const [n,lang] of languages.entries()){
   const t=(...a)=>a[n]||a[0]
   const c=data.i18n[lang], f=data.contactTranslations[lang], pf=c.proof
+  const descriptor=studioDescriptor[lang]
   const root=prefix(lang), work=c.footer[0], contact=c.nav[2]
   const close=t('Close','Cerrar','Chiudi'), top=t('Back to top','Volver arriba','Torna su')
   const start=t('Start a project','Iniciar un proyecto','Inizia un progetto')
@@ -93,10 +96,10 @@ for(const [n,lang] of languages.entries()){
   const marquee=(text,link,stamp)=>`<a class="marquee" href="${link}" aria-label="${text}"><span aria-hidden="true">${Array(6).fill(`<span>${text}<i>${stamp}</i></span>`).join('')}</span></a>`
   function page(route,title,content,{description=c.hero,pic=projects[0].cover,dark=false,extra=''}={}){
     const home=route==='/', url=domain+root+route
-    const name=home?rm+' — '+c.heroEyebrow:title+' — '+rm
+    const name=home?'Robertino — '+descriptor:title+' — '+rm
     const share=domain+'/'+pic.replace(/^\//,'')
     const metadata={'@context':'https://schema.org','@type':home?'ProfilePage':route.includes('projects/')?'CreativeWork':'WebPage',name,description,url,image:share,inLanguage:lang,[home?'mainEntity':'author']:{'@type':'Person',name:rm,sameAs:[li,be,ig]}}
-    const nav=`<header><div class="id">${home?`<a href="${ig}">@robgd_</a>`:`<a href="${root}/">${rm}</a><span>${esc(title)}</span>`}</div>
+    const nav=`<header><div class="id"><a class="brand-nav" href="${root}/" aria-label="Robertino — ${descriptor}">${digitalMark}${microMark}</a>${home?'':`<span>${esc(title)}</span>`}</div>
     <a class="contact-link" href="${route==='/contact/'?ig:root+'/contact/'}">${route==='/contact/'?'@robgd_':c.cta[3]}</a>
     <button id="menu" aria-label="${t('Menu','Menú','Menu')}" aria-controls="panel" aria-expanded="false"><span></span></button></header>
     <div id="shade"></div><nav id="panel" inert aria-label="${t('Navigation','Navegación','Navigazione')}">
@@ -104,14 +107,14 @@ for(const [n,lang] of languages.entries()){
     <div class="panel-base"><div><a href="${formLink}">${start}</a><a href="mailto:${email}">${email}</a><button hidden id="motion" data-play="${play}" data-pause="${pause}" aria-label="${pause}"></button></div>${langNav(route)}</div></nav>`
     const foot=`<footer><div class="foot-top"><a href="${formLink}">${start}${arrow}</a><a href="${root}/contact/">${c.cta[3]}${arrow}</a><a href="${li}">LinkedIn${arrow}</a><a href="${home?ig:'#top'}">${home?'@robgd_':top+' ↑'}</a></div>
     ${home?marquee(c.cta[0],formLink,contact):`<div class="details"><div>Messina — Italia<br><a href="mailto:${email}">${email}</a></div><div>${social}</div></div>`}
-    <div class="foot-base"><span>© ${rm} — 2026</span>${langNav(route)}</div>${home?'':wordmark}</footer>`
+    <div class="foot-base"><span>© ${rm} — 2026</span>${langNav(route)}</div>${home?'':`<div class="brand-footer" aria-label="Robertino — ${descriptor}">${wordmark}<p class="brand-descriptor">${descriptor}</p></div>`}</footer>`
     write(root+route+'index.html',`<!doctype html><html lang="${lang}"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${esc(name)}</title><meta name="description" content="${esc(description)}">
     <meta property="og:title" content="${esc(name)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${share}"><meta property="og:url" content="${url}"><meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="${url}">${languages.map(l=>`<link rel="alternate" hreflang="${l}" href="${domain+prefix(l)+route}">`).join('')}<link rel="alternate" hreflang="x-default" href="${domain+route}">
     <script type="application/ld+json">${JSON.stringify(metadata)}</script>
-    <link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script></head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script></head>
     <body id="top" class="${dark?'dark':''} ${home?'home':''}"><a class="skip" href="#main">${t('Skip to content','Saltar al contenido','Vai al contenuto')}</a>
     ${nav}<main id="main">${content}</main>${foot}${extra}
     
@@ -120,7 +123,7 @@ for(const [n,lang] of languages.entries()){
   }
 
   const opening=`<div class="stage"><div class="reel">${image(projects[0].cover,'',true)}<video muted playsinline preload="none" data-reel="${films.map(asset).join('|')}" aria-hidden="true"></video>
-    </div><a class="signature" href="#selection" aria-label="${rm} — ${c.featured}">${wordmark}</a></div>
+    </div><a class="signature" href="#selection" aria-label="${rm} — ${c.featured}">${wordmark}<p class="brand-descriptor">${descriptor}</p></a></div>
     <div class="paper"><h1 class="statement" id="selection">${c.headline.join('<br>')}</h1>`
   const features=projects.slice(0,6).map(p=>`<a class="feature" href="${p.href}">${image(p.cover,p.title)}
     ${p.video?`<video muted loop playsinline preload="none" data-loop="${asset(p.video)}" aria-hidden="true"></video>`:''}

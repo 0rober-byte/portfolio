@@ -1,4 +1,9 @@
 {
   "buildCommand": "node v4/build.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "portfolio-v4": false
+    }
+  }
 }

@@ -361,3 +361,14 @@ footer .marquee{font-size:10.65vw}
 @media(max-width:480px){.rail-nav{gap:10px}.rail-nav .pill{padding-inline:.5em;font-size:16px}}
 
 .screen-range{position:absolute;inset:0 0 auto;height:var(--screen);pointer-events:none}
+
+/* Robertino — identity V4 (isolated). Preserve original portfolio layout and motion. */
+.signature{transform:none}
+.signature .brand-display,.brand-footer .brand-display{display:block;width:100%;height:auto;overflow:visible}
+.brand-descriptor{font-family:Arial,Helvetica,sans-serif;font-size:clamp(13px,1.3vw,23px);font-weight:500;line-height:1.2;letter-spacing:.13em;text-transform:uppercase;margin:clamp(12px,1.5vw,25px) 0 0;text-align:center}
+.brand-footer{padding:0 var(--edge) var(--gap);color:inherit}
+.brand-nav{display:inline-flex;align-items:center;flex:none;width:clamp(200px,16vw,240px);color:inherit}
+.brand-nav .brand-digital{display:block;width:100%;height:auto}
+.brand-nav .brand-micro{display:none}
+.id .brand-nav:hover{text-decoration:none}
+@media(max-width:740px){.brand-nav{width:36px}.brand-nav .brand-digital{display:none}.brand-nav .brand-micro{display:block;width:36px;height:36px}.brand-descriptor{display:none}}
