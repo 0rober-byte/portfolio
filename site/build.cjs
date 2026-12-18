@@ -31,9 +31,16 @@ fs.mkdirSync(out,{recursive:true});
 for(const dir of ['assets','img','videos','projects/push-app/live','projects/estudio-legal-sine/demo','projects/mi-cuenta/demo']) fs.cpSync(dir,path.join(out,dir),{recursive:true});
 fs.copyFileSync('projects/push-app/demo.html',path.join(out,'projects/push-app/demo.html'));
 require('./videos.cjs')(out);
-// Only pin the leading projects. New case studies follow in catalog order.
-const featured = ['gloow','red-mutual','estudio-legal-sine','buenos-aires-vending'];
-const works = [...featured.map(slug=>projects.find(p=>p.slug===slug)), ...projects.filter(p=>!featured.includes(p.slug))];
+// Curated sequence: alternate identity, digital products, and applied design.
+const editorialOrder = [
+  'chana-resto', 'mi-cuenta', 'gallardo-montali', 'estudio-legal-sine',
+  'gloow', 'push-app', 'nicanor', 'sin-querer-queriendo', 'eurorepar',
+  'red-mutual', 'buenos-aires-vending', 'control-vehicular', 'ipi-institute',
+];
+const works = [
+  ...editorialOrder.map(slug => projects.find(project => project.slug === slug)).filter(Boolean),
+  ...projects.filter(project => !editorialOrder.includes(project.slug)),
+];
 const href = p=>'/projects/'+p.slug+'/';
 const thumbnails = new Map();
 function thumb(url) {
