@@ -16,9 +16,9 @@ const fromCopy = (get,tag) => local(...langs.map(l => get(copy[l])),tag);
 const work = local('Work','Proyectos','Progetti'), archive = local('Archive','Archivo','Archivio'), profile = fromCopy(t=>t.nav[0]);
 const links = `<a href="/#works">${work}</a><a href="/play/">${archive}</a><a href="/about/">${profile}</a>`;
 const langButtons = langs.map(l=>`<button data-lang="${l}" lang="${l}" type="button" aria-label="${({en:'English',es:'Español',it:'Italiano'})[l]}">${l.toUpperCase()}</button>`).join('');
-const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature signature-morph" aria-label="Robertino Marrazzo Graphic Design"><span aria-hidden="true">Rob<span class="signature-suffix"><span class="signature-long">ertino Marrazzo Graphic Design</span><span class="signature-short">DG</span></span></span></a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary" class="editorial-menu" data-label-en="Main navigation" data-label-es="Navegación principal" data-label-it="Navigazione principale">
+const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature signature-morph" aria-label="Robertino Marrazzo"><span aria-hidden="true">Rob<span class="signature-suffix"><span class="signature-long">ertino Marrazzo</span><span class="signature-short">GD</span></span></span></a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary" class="editorial-menu" data-label-en="Main navigation" data-label-es="Navegación principal" data-label-it="Navigazione principale">
   <div class="menu-grid">
-    <div class="menu-column menu-brand" aria-hidden="true"><span>RobDG</span><small>Robertino Marrazzo<br>Graphic Design</small></div>
+    <div class="menu-column menu-brand" aria-hidden="true"><span>RobGD</span><small>Robertino Marrazzo<br>Graphic Design</small></div>
     <div class="menu-column menu-pages">
       <small>${local('Explore','Explorá','Esplora')}</small>
       <a href="/">${local('Home','Inicio','Home')}</a>${links}
@@ -85,10 +85,11 @@ header.mast .menu-key[aria-expanded=true]::after {transform:translate(-50%,-50%)
 header.mast nav#primary.editorial-menu {
   display:block;position:absolute;inset:100% 0 auto; padding:0;
   height:calc(100vh - 64px);height:calc(100dvh - 64px);overflow-y:auto; overscroll-behavior:contain;
-  background:var(--wash); color:var(--ink);border-block:1px solid var(--line);
+  background:var(--editorial-menu-wash,#efedea); color:var(--ink);border-block:1px solid var(--line);
   opacity:0;visibility:hidden;pointer-events:none; clip-path:inset(0 0 100% 0);
   transition:clip-path 360ms cubic-bezier(.22,.74,.24,1), opacity 240ms ease, visibility 0s linear 360ms;
 }
+:root[data-theme=dark] { --editorial-menu-wash:var(--wash); }
 header.mast nav#primary.editorial-menu.open {
   opacity:1;visibility:visible;pointer-events:auto;clip-path:inset(0);
   transition-delay:0s;
