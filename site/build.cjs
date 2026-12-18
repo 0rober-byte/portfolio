@@ -119,6 +119,11 @@ header.mast nav#primary.editorial-menu.open {
   header.mast nav#primary.editorial-menu, header.mast .menu-key::before, header.mast .menu-key::after {transition:none}
 }
 
+:root:not([data-theme=dark]) main.portfolio-reveal .splash,
+:root:not([data-theme=dark]) main.portfolio-reveal + footer.end {
+  background:var(--editorial-menu-wash,#efedea);
+}
+
 /* Home only: the project list covers the sticky contact panel until the end. */
 @media (min-height: 570px) and (prefers-reduced-motion: no-preference) {
   main.portfolio-reveal {
