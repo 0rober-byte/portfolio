@@ -18,7 +18,7 @@ const links = `<a href="/#works">${work}</a><a href="/play/">${archive}</a><a hr
 const langButtons = langs.map(l=>`<button data-lang="${l}" lang="${l}" type="button" aria-label="${({en:'English',es:'Español',it:'Italiano'})[l]}">${l.toUpperCase()}</button>`).join('');
 const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature signature-morph" aria-label="Robertino Marrazzo"><span aria-hidden="true">Rob<span class="signature-suffix"><span class="signature-long">ertino Marrazzo</span><span class="signature-short">GD</span></span></span></a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary" class="editorial-menu" data-label-en="Main navigation" data-label-es="Navegación principal" data-label-it="Navigazione principale">
   <div class="menu-grid">
-    <div class="menu-column menu-brand" aria-hidden="true"><span>RobGD</span><small>Robertino Marrazzo<br>Graphic Design</small></div>
+    <div class="menu-column menu-brand" aria-hidden="true"><img class="menu-wordmark menu-wordmark-light" src="/assets/logos/Rob_negro.svg" width="679" height="166" alt=""><img class="menu-wordmark menu-wordmark-dark" src="/assets/logos/Rob_blanco.svg" width="679" height="166" alt=""><small>Robertino Marrazzo<br>Graphic Design</small></div>
     <div class="menu-column menu-pages">
       <small>${local('Explore','Explorá','Esplora')}</small>
       <a href="/">${local('Home','Inicio','Home')}</a>${links}
@@ -98,7 +98,10 @@ header.mast nav#primary.editorial-menu.open {
 .editorial-menu .menu-column {padding:clamp(24px,4.2vw,64px);min-width:0}
 .editorial-menu .menu-column + .menu-column {border-inline-start:1px solid var(--line)}
 .editorial-menu small {display:block;color:var(--muted);font:600 11px/1.35 var(--text-font);text-transform:uppercase;letter-spacing:.11em}
-.editorial-menu .menu-brand span {display:block;margin:0 0 17px;font:600 clamp(38px,6.2vw,96px)/.95 var(--text-font);letter-spacing:-.08em}
+.editorial-menu .menu-brand .menu-wordmark {display:block;width:min(100%, clamp(148px,18vw,268px));height:auto;margin:0 0 17px}
+.editorial-menu .menu-brand .menu-wordmark-dark,
+:root[data-theme=dark] .editorial-menu .menu-brand .menu-wordmark-light {display:none}
+:root[data-theme=dark] .editorial-menu .menu-brand .menu-wordmark-dark {display:block}
 .editorial-menu .menu-pages > small {margin-bottom:20px}
 .editorial-menu .menu-pages a {display:block;width:fit-content;font:500 clamp(32px,4.4vw,70px)/1.07 var(--text-font);letter-spacing:-.06em;padding:3px 0}
 .editorial-menu .menu-group + .menu-group {margin-top:30px}
