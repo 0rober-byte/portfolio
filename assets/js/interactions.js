@@ -27,7 +27,7 @@
   });
 
   function splitIntro() {
-    const groups = list('.splash h1 > span[data-es], .profile h1 > span[data-es], .intro h1, .intro .lead');
+    const groups = list('.splash h1 > span[data-es], .profile h1 > span[data-es], .intro h1, .intro .lead, .mi-case .mi-copy h1, .mi-case .mi-copy .lead');
     let offset = 0;
     for (const host of groups) {
       // Keep exactly one uninterrupted accessible string, also after changing locale.
@@ -42,7 +42,7 @@
         if (!token.trim()) { visual.append(token); continue; }
         const word = document.createElement('span');
         word.className = 'motion-word';
-        const glyphs = host.matches('.intro h1') ? [...token] : [token];
+        const glyphs = host.matches('.intro h1, .mi-case .mi-copy h1') ? [...token] : [token];
         for (const glyph of glyphs) {
           const part = document.createElement('span');
           part.textContent = glyph;
@@ -91,7 +91,8 @@
       '.case .case-facts', '.case .eyebrow', '.case .cover-wrap', '.case .process-title', '.case .process-step',
       '.case .section-head', '.case .gallery figure', '.case .brand-kit h2', '.case .brand-kit figure',
       '.case .digital-brand-applications h2', '.case .digital-app-label', '.case .digital-brand-applications figure',
-      '.case .closing-inner', '.case .credits', '.more-works .rule', '.more-work', '.case .push-phone-wrap'
+      '.case .closing-inner', '.case .credits', '.more-works .rule', '.more-work', '.case .push-phone-wrap',
+      '.mi-case .mi-client', '.mi-case .mi-preview'
     ].join(',');
     const pending = new Set();
     function show(el) {
