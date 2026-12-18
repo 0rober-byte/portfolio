@@ -16,7 +16,20 @@ const fromCopy = (get,tag) => local(...langs.map(l => get(copy[l])),tag);
 const work = local('Work','Proyectos','Progetti'), archive = local('Archive','Archivo','Archivio'), profile = fromCopy(t=>t.nav[0]);
 const links = `<a href="/#works">${work}</a><a href="/play/">${archive}</a><a href="/about/">${profile}</a>`;
 const langButtons = langs.map(l=>`<button data-lang="${l}" lang="${l}" type="button" aria-label="${({en:'English',es:'Español',it:'Italiano'})[l]}">${l.toUpperCase()}</button>`).join('');
-const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature signature-morph" aria-label="Robertino Marrazzo Graphic Design"><span aria-hidden="true">Rob<span class="signature-suffix"><span class="signature-long">ertino Marrazzo Graphic Design</span><span class="signature-short">DG</span></span></span></a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary">${links}<div class="langs">${langButtons}</div><button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">◐</button></nav></header>`;
+const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature signature-morph" aria-label="Robertino Marrazzo Graphic Design"><span aria-hidden="true">Rob<span class="signature-suffix"><span class="signature-long">ertino Marrazzo Graphic Design</span><span class="signature-short">DG</span></span></span></a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary" class="editorial-menu" data-label-en="Main navigation" data-label-es="Navegación principal" data-label-it="Navigazione principale">
+  <div class="menu-grid">
+    <div class="menu-column menu-brand" aria-hidden="true"><span>RobDG</span><small>Robertino Marrazzo<br>Graphic Design</small></div>
+    <div class="menu-column menu-pages">
+      <small>${local('Explore','Explorá','Esplora')}</small>
+      <a href="/">${local('Home','Inicio','Home')}</a>${links}
+    </div>
+    <div class="menu-column menu-details">
+      <div class="menu-group"><small>${local('Contact','Contacto','Contatti')}</small><a href="/contact/">${local('Let’s talk','Hablemos','Parliamone')}</a><a href="mailto:romadgcv@gmail.com">romadgcv@gmail.com</a></div>
+      <div class="menu-group"><small>${local('Social','Redes','Social')}</small><a href="https://www.linkedin.com/in/robertinomarrazzo/">LinkedIn</a><a href="https://www.instagram.com/robgd_">Instagram</a></div>
+      <div class="menu-group"><small>${local('Preferences','Preferencias','Preferenze')}</small><div class="menu-controls"><div class="langs">${langButtons}</div><button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">◐</button></div></div>
+    </div>
+  </div>
+</nav></header>`;
 const social = `<a href="https://www.linkedin.com/in/robertinomarrazzo/">LinkedIn</a><a href="https://www.instagram.com/robgd_">Instagram</a><a href="mailto:romadgcv@gmail.com">Email</a><a href="https://www.behance.net/robertinomarrazzo">Behance</a>`;
 const footer = `<footer class="end">
   <a class="end-title" href="mailto:romadgcv@gmail.com">${local('Let’s Connect.','Hablemos.','Parliamone.')}<span class="end-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
@@ -56,6 +69,55 @@ const signatureCss = `
 @media (prefers-reduced-motion: reduce) {
   .signature-long, .signature-short { transition: none; }
 }
+/* Editorial navigation: identity, sections, and utilities. */
+header.mast .menu-key {
+  display:block;position:relative;flex:0 0 44px;width:44px;height:44px;
+  padding:0;font-size:0; overflow:visible; isolation:isolate;
+}
+header.mast .menu-key::before,header.mast .menu-key::after {
+  content:'';position:absolute;top:50%;left:50%;width:26px;height:1.5px;
+  background:currentColor;transition:transform 300ms cubic-bezier(.22,.74,.24,1);
+}
+header.mast .menu-key::before {transform:translate(-50%,calc(-50% - 4.5px))}
+header.mast .menu-key::after {transform:translate(-50%,calc(-50% + 4.5px))}
+header.mast .menu-key[aria-expanded=true]::before {transform:translate(-50%,-50%) rotate(45deg)}
+header.mast .menu-key[aria-expanded=true]::after {transform:translate(-50%,-50%) rotate(-45deg)}
+header.mast nav#primary.editorial-menu {
+  display:block;position:absolute;inset:100% 0 auto; padding:0;
+  height:calc(100vh - 64px);height:calc(100dvh - 64px);overflow-y:auto; overscroll-behavior:contain;
+  background:var(--wash); color:var(--ink);border-block:1px solid var(--line);
+  opacity:0;visibility:hidden;pointer-events:none; clip-path:inset(0 0 100% 0);
+  transition:clip-path 360ms cubic-bezier(.22,.74,.24,1), opacity 240ms ease, visibility 0s linear 360ms;
+}
+header.mast nav#primary.editorial-menu.open {
+  opacity:1;visibility:visible;pointer-events:auto;clip-path:inset(0);
+  transition-delay:0s;
+}
+.editorial-menu .menu-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:100%}
+.editorial-menu .menu-column {padding:clamp(24px,4.2vw,64px);min-width:0}
+.editorial-menu .menu-column + .menu-column {border-inline-start:1px solid var(--line)}
+.editorial-menu small {display:block;color:var(--muted);font:600 11px/1.35 var(--text-font);text-transform:uppercase;letter-spacing:.11em}
+.editorial-menu .menu-brand span {display:block;margin:0 0 17px;font:600 clamp(38px,6.2vw,96px)/.95 var(--text-font);letter-spacing:-.08em}
+.editorial-menu .menu-pages > small {margin-bottom:20px}
+.editorial-menu .menu-pages a {display:block;width:fit-content;font:500 clamp(32px,4.4vw,70px)/1.07 var(--text-font);letter-spacing:-.06em;padding:3px 0}
+.editorial-menu .menu-group + .menu-group {margin-top:30px}
+.editorial-menu .menu-group small {margin-bottom:10px}
+.editorial-menu .menu-group a {display:block;width:fit-content;font:500 16px/1.45 var(--text-font);overflow-wrap:anywhere}
+.editorial-menu .menu-controls {display:flex;align-items:center;gap:14px}
+.editorial-menu .menu-controls .theme {margin:0}
+@media (max-width: 809px) {
+  .editorial-menu .menu-grid {grid-template-columns:1fr}
+  .editorial-menu .menu-brand {display:none}
+  .editorial-menu .menu-column {padding:25px 24px}
+  .editorial-menu .menu-column + .menu-column {border-inline-start:0}
+  .editorial-menu .menu-details {border-block-start:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:20px 14px}
+  .editorial-menu .menu-group + .menu-group {margin-top:0}
+  .editorial-menu .menu-pages a {font-size:clamp(35px,8.8vw,56px)}
+}
+@media (prefers-reduced-motion: reduce) {
+  header.mast nav#primary.editorial-menu, header.mast .menu-key::before, header.mast .menu-key::after {transition:none}
+}
+
 `;
 const signatureJs = `
 (() => {
