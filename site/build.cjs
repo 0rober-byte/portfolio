@@ -16,7 +16,7 @@ const fromCopy = (get,tag) => local(...langs.map(l => get(copy[l])),tag);
 const work = local('Work','Proyectos','Progetti'), archive = local('Archive','Archivo','Archivio'), profile = fromCopy(t=>t.nav[0]);
 const links = `<a href="/#works">${work}</a><a href="/play/">${archive}</a><a href="/about/">${profile}</a>`;
 const langButtons = langs.map(l=>`<button data-lang="${l}" lang="${l}" type="button" aria-label="${({en:'English',es:'Español',it:'Italiano'})[l]}">${l.toUpperCase()}</button>`).join('');
-const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature">Robertino Marrazzo</a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary">${links}<div class="langs">${langButtons}</div><button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">◐</button></nav></header>`;
+const header = `<a class="skip" href="#content">${local('Skip to content','Saltar al contenido','Vai al contenuto')}</a><header class="mast"><a href="/" class="signature signature-morph" aria-label="Robertino Marrazzo Graphic Design"><span aria-hidden="true">Rob<span class="signature-suffix"><span class="signature-long">ertino Marrazzo Graphic Design</span><span class="signature-short">DG</span></span></span></a><button type="button" class="menu-key" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary">${links}<div class="langs">${langButtons}</div><button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">◐</button></nav></header>`;
 const social = `<a href="https://www.linkedin.com/in/robertinomarrazzo/">LinkedIn</a><a href="https://www.instagram.com/robgd_">Instagram</a><a href="mailto:romadgcv@gmail.com">Email</a><a href="https://www.behance.net/robertinomarrazzo">Behance</a>`;
 const footer = `<footer class="end">
   <a class="end-title" href="mailto:romadgcv@gmail.com">${local('Let’s Connect.','Hablemos.','Parliamone.')}<span class="end-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
@@ -26,11 +26,57 @@ const footer = `<footer class="end">
   </div>
   <div class="legal">${fromCopy(t=>t.footer[3])}<a href="/"><img class="brandmark" src="/assets/logos/Rob_negro.svg" alt="RobGD"></a>${fromCopy(t=>t.footer[4])}</div>
 </footer>`;
-const {page,routes} = publisher({production,out,projects,copy,esc,shell:read('index.html'),header,footer});
+const {page,routes} = publisher({production,out,projects,copy,esc,shell:read('index.html').replace('{{extra}}','{{extra}}<link rel="stylesheet" href="/assets/css/signature-morph.css"><script defer src="/assets/js/signature-morph.js"></script>'),header,footer});
 fs.mkdirSync(out,{recursive:true});
 for(const dir of ['assets','img','videos','projects/push-app/live','projects/estudio-legal-sine/demo','projects/mi-cuenta/demo']) fs.cpSync(dir,path.join(out,dir),{recursive:true});
 fs.copyFileSync('projects/push-app/demo.html',path.join(out,'projects/push-app/demo.html'));
 require('./videos.cjs')(out);
+// Keep the navigation stable: both expressions share the leading “Rob”.
+const signatureCss = `
+.signature-morph { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+.signature-suffix { display: inline-block; position: relative; }
+.signature-long, .signature-short {
+  display: inline-block;
+  transition: clip-path 340ms cubic-bezier(.22,.74,.24,1), opacity 260ms ease, transform 340ms cubic-bezier(.22,.74,.24,1);
+}
+.signature-long { clip-path: inset(0 0 0 0); }
+.signature-short {
+  position: absolute; inset: 0 auto auto 0;
+  clip-path: inset(0 100% 0 0); opacity: 0; transform: translateX(4px);
+}
+.signature-morph[data-compact] .signature-long {
+  clip-path: inset(0 100% 0 0); opacity: 0; transform: translateX(-6px);
+}
+.signature-morph[data-compact] .signature-short {
+  clip-path: inset(0 0 0 0); opacity: 1; transform: translateX(0);
+}
+@media (max-width: 809px) {
+  .signature-morph { font-size: clamp(12px, 3.75vw, 17px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signature-long, .signature-short { transition: none; }
+}
+`;
+const signatureJs = `
+(() => {
+  const name = document.querySelector('.signature-morph');
+  if (!name) return;
+  let compact = false;
+  const sync = () => {
+    const next = compact ? window.scrollY > 26 : window.scrollY >= 72;
+    if (next !== compact) {
+      compact = next;
+      name.toggleAttribute('data-compact', compact);
+    }
+  };
+  window.addEventListener('scroll', sync, {passive:true});
+  window.addEventListener('pageshow', sync);
+  sync();
+})();
+`;
+fs.writeFileSync(path.join(out,'assets/css/signature-morph.css'),signatureCss);
+fs.writeFileSync(path.join(out,'assets/js/signature-morph.js'),signatureJs);
+
 // Curated sequence: alternate identity, digital products, and applied design.
 const editorialOrder = [
   'chana-resto', 'mi-cuenta', 'gallardo-montali', 'estudio-legal-sine',
