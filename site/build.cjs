@@ -119,6 +119,22 @@ header.mast nav#primary.editorial-menu.open {
   header.mast nav#primary.editorial-menu, header.mast .menu-key::before, header.mast .menu-key::after {transition:none}
 }
 
+/* Home only: the project list covers the sticky contact panel until the end. */
+@media (min-height: 570px) and (prefers-reduced-motion: no-preference) {
+  main.portfolio-reveal {
+    position:relative;z-index:1;background:var(--paper);
+  }
+  main.portfolio-reveal + footer.end {
+    position:sticky;bottom:0;z-index:0;
+  }
+  main.portfolio-reveal + footer.end:focus-within {
+    position:relative;bottom:auto;
+  }
+}
+@media (max-width: 809px) and (min-height: 570px) and (prefers-reduced-motion: no-preference) {
+  main.portfolio-reveal + footer.end:not(:focus-within) {bottom:-220px}
+}
+
 `;
 const signatureJs = `
 (() => {
@@ -172,7 +188,7 @@ function card(p,i) {
   return `<a class="card" href="${href(p)}"><span class="card-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><h3>${esc(p.title)}</h3><div class="card-meta">${local('Category','Categoría','Categoria')}${local(...p.category)}</div>${intro.replace('class="lead"','class="card-note"')}<div class="art-slot"><div class="art">${cover(p,i>1)}${preview}</div></div></a>`;
 }
 const layouts = [['two','2 columns','2 columnas','2 colonne'],['three','3 columns','3 columnas','3 colonne'],['list','List','Lista','Elenco'],['fan','Fan','Abanico','Ventaglio']];
-page('',`<main id="content"><section class="splash"><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><div class="layouts"><button type="button" class="view-trigger" id="view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="view-options">${local('View','Vista','Vista')}<i aria-hidden="true"></i></button><div id="view-options" role="menu" aria-labelledby="view-trigger" hidden>${layouts.map(([id,...label])=>`<button type="button" role="menuitemradio" tabindex="-1" data-layout="${id}" aria-checked="${id==='two'}">${local(...label)}</button>`).join('')}</div></div></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`);
+page('',`<main id="content" class="portfolio-reveal"><section class="splash"><h1>${fromCopy(t=>t.headline[0])}<br>${fromCopy(t=>t.headline[1])}</h1></section><section id="works" class="work-section"><div class="work-tools"><h2 class="rule">${fromCopy(t=>t.featured)}</h2><div class="layouts"><button type="button" class="view-trigger" id="view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="view-options">${local('View','Vista','Vista')}<i aria-hidden="true"></i></button><div id="view-options" role="menu" aria-labelledby="view-trigger" hidden>${layouts.map(([id,...label])=>`<button type="button" role="menuitemradio" tabindex="-1" data-layout="${id}" aria-checked="${id==='two'}">${local(...label)}</button>`).join('')}</div></div></div><div class="cards" data-mode="two">${works.map(card).join('')}</div></section></main>`);
 const resume = require('./resume.cjs')({local, fromCopy});
 const brands = read('site/brands.html').replace('Brands I’ve worked with',fromCopy(t=>t.brands)).replace('class="eyebrow"','class="rule"');
 const profileLinks = `<div class="profile-links"><h2>Robertino Marrazzo</h2>
