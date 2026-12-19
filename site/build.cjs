@@ -116,11 +116,13 @@ header.mast nav#primary.editorial-menu.open {
   .editorial-menu .menu-grid {grid-template-columns:1fr}
   main.portfolio-reveal .splash {padding-block:40px}
   .editorial-menu .menu-brand {display:none}
-  .editorial-menu .menu-wordmark-mobile {display:block;width:min(100%, 96px);margin-bottom:13px}
+  .editorial-menu .menu-details > .menu-group:first-child {position:relative}
+  .editorial-menu .menu-wordmark-mobile {display:block;position:absolute;inset:auto auto calc(100% + 6px) 0;width:min(100%, 112px);pointer-events:none}
   .editorial-menu .menu-wordmark-mobile .menu-wordmark {width:100%;height:auto;vertical-align:top}
   .editorial-menu .menu-column {padding:25px 24px}
   .editorial-menu .menu-column + .menu-column {border-inline-start:0}
-  .editorial-menu .menu-details {border-block-start:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:20px 14px}
+  .editorial-menu .menu-details {position:relative;border-block-start:1px solid transparent;display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:20px 14px}
+  .editorial-menu .menu-details::before {content:'';position:absolute;inset:-16px 0 auto;border-block-start:1px solid var(--line);pointer-events:none}
   .editorial-menu .menu-group + .menu-group {margin-top:0}
   .editorial-menu .menu-pages a {font-size:clamp(35px,8.8vw,56px)}
 }
