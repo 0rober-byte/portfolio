@@ -1,0 +1,32 @@
+/* ROBERTINO 2027 — temporary homepage teaser, V3 only. */
+html.teaser-intro-open { overflow: hidden; overscroll-behavior: none; }
+#teaser-intro {
+  position: fixed; inset: 0; margin: auto; padding: 0; border: 0;
+  width: min(90vw, 48.375vh); height: 86vh; max-width: none; max-height: none;
+  background: #fff; color: #000; overflow: hidden;
+  opacity: 1; transition: opacity .22s ease;
+}
+@supports (height: 1dvh) {
+  #teaser-intro { width: min(90vw, 48.375dvh); height: 86dvh; }
+}
+#teaser-intro:not([open]) { display: none; }
+#teaser-intro[open] { display: grid; place-items: center; }
+#teaser-intro::backdrop { background: rgba(0,0,0,.76); }
+#teaser-intro.is-dark { background: #000; color: #fff; }
+#teaser-intro.is-closing { opacity: 0; pointer-events: none; }
+#teaser-intro video { display: block; width: 100%; height: 100%; object-fit: contain; }
+#teaser-intro .teaser-intro-close {
+  position: absolute; z-index: 1;
+  top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+  width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 50%;
+  display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: #fff; color: #000; box-sizing: border-box;
+}
+#teaser-intro.is-dark .teaser-intro-close { background: #000; color: #fff; }
+#teaser-intro .teaser-intro-close:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+#teaser-intro .teaser-intro-close svg { width: 17px; height: 17px; }
+@media (max-width: 809px), (pointer: coarse) and (max-width: 1024px) {
+  #teaser-intro { width: 100vw; height: 100vh; height: 100dvh; }
+  #teaser-intro::backdrop { background: #000; }
+}
+@media (prefers-reduced-motion: reduce) { #teaser-intro { transition: none; } }
